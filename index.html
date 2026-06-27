@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interest Rate Risk &amp; Swaps — FIRE 473 · Chapter 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --indigo:#281E5D; --indigo-deep:#1B1442; --indigo-900:#130E30; --indigo-950:#0D0922;
+  --indigo-800:#241C56; --indigo-700:#352A77; --indigo-600:#45389A; --indigo-500:#5B4CC0;
+  --indigo-400:#7E70DB; --indigo-300:#ADA3EC; --indigo-200:#CFC8F3; --indigo-100:#E7E3F6;
+  --cyan:#21D4EF; --cyan-bright:#56E6FF; --cyan-soft:#9CEFFB; --cyan-deep:#0E9BB8;
+  --violet:#9B6CF2; --violet-soft:#C4A6FB;
+  --rose:#FF6B8A; --rose-soft:#FFA8BC;
+  --mint:#34E2B0;
+  --amber:#FFC24B;
+  --paper:#F5F4FB; --ink:#1C1640; --ink-soft:#5C5680;
+  --line:rgba(173,163,236,.18); --line-2:rgba(173,163,236,.30);
+  --panel:rgba(124,111,219,.07); --panel-2:rgba(124,111,219,.12);
+  --shadow:0 24px 60px -28px rgba(0,0,0,.65);
+  --glow-cyan:0 0 0 1px rgba(33,212,239,.35), 0 0 22px -4px rgba(33,212,239,.45);
+  --AW:1320px; --AH:742px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#0A0720;
+  color:var(--indigo-100);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+/* ============ STAGE / ARTBOARD SCALING ============ */
+#stage{position:fixed;inset:0;display:grid;place-items:center;
+  background:
+    radial-gradient(1200px 700px at 20% -10%, rgba(91,76,192,.22), transparent 60%),
+    radial-gradient(1000px 800px at 110% 120%, rgba(33,212,239,.10), transparent 55%),
+    #0A0720;}
+#artboard{position:absolute;top:50%;left:50%;width:var(--AW);height:var(--AH);
+  transform:translate(-50%,-50%);transform-origin:center center;}
+#deck{position:absolute;inset:0;}
+/* ============ SLIDE BASE ============ */
+.slide{position:absolute;inset:0;
+  background:
+    linear-gradient(160deg, #2A2065 0%, #211953 55%, #1A1342 100%);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .45s ease, transform .45s ease;
+  transform:translateZ(0) scale(.992);
+  overflow:hidden;}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(173,163,236,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(173,163,236,.05) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(120% 100% at 80% 0%,#000 30%,transparent 80%);opacity:.5;}
+.slide.is-active{opacity:1;visibility:visible;pointer-events:auto;transform:none;z-index:2;}
+.wrap{position:absolute;inset:0;padding:54px 64px 60px;display:flex;flex-direction:column;}
+/* chrome */
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:"IBM Plex Mono",monospace;
+  font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:500;}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px 1px var(--cyan);}
+.eyebrow .sec{color:var(--indigo-300);}
+.h1{font-family:"Space Grotesk",sans-serif;font-weight:600;color:#fff;
+  font-size:46px;line-height:1.04;letter-spacing:-.015em;margin-top:14px;}
+.h1 .accent{color:var(--cyan);}
+.lead{font-size:18px;line-height:1.5;color:var(--indigo-200);max-width:920px;margin-top:14px;font-weight:400;}
+.pageno{position:absolute;right:64px;bottom:24px;font-family:"IBM Plex Mono",monospace;
+  font-size:12.5px;letter-spacing:.12em;color:var(--indigo-300);}
+.pageno b{color:var(--cyan);font-weight:600;}
+.sectiontag{position:absolute;left:64px;bottom:24px;font-family:"IBM Plex Mono",monospace;
+  font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--indigo-400);}
+.body{flex:1;min-height:0;margin-top:22px;}
+/* ============ TITLE SLIDE ============ */
+.s-title{background:
+  radial-gradient(900px 600px at 78% 18%, rgba(33,212,239,.16), transparent 60%),
+  radial-gradient(700px 700px at 12% 110%, rgba(155,108,242,.20), transparent 55%),
+  linear-gradient(155deg,#2B2168,#1A1342 70%,#130E30);}
+.s-title .wrap{justify-content:center;}
+.title-kick{font-family:"IBM Plex Mono",monospace;font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);}
+.title-main{font-family:"Space Grotesk",sans-serif;font-weight:700;color:#fff;font-size:92px;line-height:.98;letter-spacing:-.02em;margin:20px 0 6px;}
+.title-main .l2{color:var(--cyan);display:block;}
+.title-sub{font-size:21px;color:var(--indigo-200);max-width:760px;line-height:1.45;margin-top:18px;}
+.title-meta{display:flex;gap:30px;margin-top:42px;flex-wrap:wrap;}
+.title-meta .mi{display:flex;flex-direction:column;gap:4px;}
+.title-meta .mi .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--indigo-400);}
+.title-meta .mi .v{font-size:16px;color:var(--indigo-100);font-weight:500;}
+.title-quote{position:absolute;right:64px;bottom:60px;max-width:360px;text-align:right;
+  border-right:2px solid var(--cyan);padding-right:18px;}
+.title-quote .q{font-family:"Space Grotesk",sans-serif;font-style:italic;font-size:15px;line-height:1.5;color:var(--indigo-200);}
+.title-quote .a{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--indigo-400);margin-top:8px;letter-spacing:.05em;}
+/* ============ DIVIDER SLIDE ============ */
+.s-divider{background:
+  radial-gradient(800px 700px at 85% 50%, rgba(33,212,239,.14), transparent 60%),
+  linear-gradient(140deg,#241B58,#160F38 75%);}
+.s-divider .wrap{justify-content:center;}
+.div-num{font-family:"IBM Plex Mono",monospace;font-size:150px;font-weight:600;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px rgba(33,212,239,.55);letter-spacing:-.02em;}
+.div-eyebrow{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;}
+.div-title{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:62px;color:#fff;line-height:1.02;letter-spacing:-.018em;margin-top:6px;max-width:1000px;}
+.div-sub{font-size:18px;color:var(--indigo-200);max-width:760px;margin-top:18px;line-height:1.5;}
+.div-list{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap;}
+.div-list .di{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--indigo-200);
+  border:1px solid var(--line-2);border-radius:999px;padding:7px 15px;background:rgba(124,111,219,.08);}
+.div-list .di b{color:var(--cyan);}
+/* ============ GENERIC COMPONENTS ============ */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;height:100%;}
+.cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;height:100%;}
+.cols-5050{display:grid;grid-template-columns:1fr 1fr;gap:26px;height:100%;align-items:start;}
+.cols-3763{display:grid;grid-template-columns:.62fr 1fr;gap:26px;height:100%;}
+.cols-6337{display:grid;grid-template-columns:1fr .58fr;gap:26px;height:100%;}
+.stack{display:flex;flex-direction:column;gap:16px;min-height:0;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;}
+.card.hl{border-color:rgba(33,212,239,.30);background:rgba(33,212,239,.05);}
+.card .ct{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:19px;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.card .ct .ix{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--cyan);border:1px solid rgba(33,212,239,.4);border-radius:7px;padding:2px 7px;}
+.card p{font-size:15.5px;line-height:1.5;color:var(--indigo-200);}
+.bullets{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.bullets li{position:relative;padding-left:24px;font-size:15.5px;line-height:1.46;color:var(--indigo-200);}
+.bullets li::before{content:"";position:absolute;left:2px;top:8px;width:9px;height:9px;border-radius:2px;
+  background:var(--cyan);transform:rotate(45deg);box-shadow:0 0 8px -1px var(--cyan);}
+.bullets li b{color:#fff;font-weight:600;}
+.bullets.violet li::before{background:var(--violet);box-shadow:0 0 8px -1px var(--violet);}
+.lead-big{font-size:24px;line-height:1.4;color:#fff;font-weight:500;font-family:"Space Grotesk",sans-serif;}
+.lead-big .accent{color:var(--cyan);}
+/* stat */
+.statrow{display:flex;gap:30px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:5px;}
+.stat .num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:42px;color:var(--cyan);line-height:1;letter-spacing:-.01em;}
+.stat .num.v{color:var(--violet);}
+.stat .num.w{color:#fff;}
+.stat .lbl{font-size:13px;color:var(--indigo-300);max-width:220px;line-height:1.35;}
+/* formula */
+.formula{font-family:"IBM Plex Mono",monospace;font-size:21px;color:#fff;background:rgba(13,9,34,.55);
+  border:1px solid var(--line-2);border-left:3px solid var(--cyan);border-radius:12px;padding:18px 22px;line-height:1.6;letter-spacing:.01em;}
+.formula .c{color:var(--cyan);}
+.formula .v{color:var(--violet);}
+.formula .m{color:var(--indigo-300);}
+.formula .sub{font-size:.62em;vertical-align:sub;color:var(--indigo-300);}
+/* callout */
+.callout{border-radius:14px;padding:16px 20px;font-size:15.5px;line-height:1.5;
+  background:rgba(33,212,239,.08);border:1px solid rgba(33,212,239,.28);color:var(--indigo-100);}
+.callout b{color:var(--cyan-bright);}
+.callout.warn{background:rgba(255,107,138,.08);border-color:rgba(255,107,138,.3);}
+.callout.warn b{color:var(--rose);}
+.callout .ci{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:block;margin-bottom:6px;color:var(--cyan);}
+.callout.warn .ci{color:var(--rose);}
+/* chips */
+.chips{display:flex;gap:9px;flex-wrap:wrap;}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--indigo-100);
+  border:1px solid var(--line-2);border-radius:8px;padding:6px 12px;background:rgba(124,111,219,.1);}
+.chip b{color:var(--cyan);}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;}
+.tbl th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--indigo-300);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-2);font-weight:500;}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--indigo-100);}
+.tbl td.n{font-family:"IBM Plex Mono",monospace;text-align:right;color:#fff;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl .em td{background:rgba(33,212,239,.07);}
+.tbl .em td.n{color:var(--cyan);}
+/* key-value (glossary) */
+.kvgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;}
+.kv{border-left:2px solid var(--cyan);padding:3px 0 3px 14px;}
+.kv .term{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;color:#fff;}
+.kv .def{font-size:13px;line-height:1.4;color:var(--indigo-300);margin-top:2px;}
+/* ============ INTERACTIVE TOOL SHELL ============ */
+.badge-live{display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#0A0720;font-weight:600;
+  background:linear-gradient(90deg,var(--cyan),var(--cyan-bright));border-radius:999px;padding:5px 12px 5px 10px;}
+.badge-live .pulse{width:7px;height:7px;border-radius:50%;background:#0A0720;animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.tool{display:flex;flex-direction:column;height:100%;background:rgba(13,9,34,.42);
+  border:1px solid var(--line-2);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);}
+.tool-head{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(124,111,219,.06);}
+.tool-title{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:17px;color:#fff;display:flex;align-items:center;gap:11px;}
+.tool-title .tnum{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--cyan);border:1px solid rgba(33,212,239,.4);border-radius:7px;padding:2px 8px;}
+.tool-hint{font-size:12.5px;color:var(--indigo-300);font-family:"IBM Plex Mono",monospace;}
+.tool-body{flex:1;min-height:0;display:grid;}
+.tool-split{grid-template-columns:300px 1fr;}
+.tool-split-wide{grid-template-columns:340px 1fr;}
+.controls{padding:20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px;overflow:auto;}
+.controls.norule{border-right:none;}
+.vizpane{padding:18px 20px;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden;position:relative;}
+.control label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--indigo-200);margin-bottom:8px;font-weight:500;}
+.control label .val{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--cyan);font-weight:600;}
+.control .sub{font-size:11.5px;color:var(--indigo-400);margin-top:6px;line-height:1.35;}
+/* range */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+  background:linear-gradient(90deg,var(--cyan) var(--p,50%),rgba(124,111,219,.25) var(--p,50%));outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:3px solid var(--cyan);box-shadow:0 0 0 4px rgba(33,212,239,.18),0 2px 6px rgba(0,0,0,.4);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--cyan);cursor:pointer;}
+input[type=range].violet{background:linear-gradient(90deg,var(--violet) var(--p,50%),rgba(124,111,219,.25) var(--p,50%));}
+input[type=range].violet::-webkit-slider-thumb{border-color:var(--violet);box-shadow:0 0 0 4px rgba(155,108,242,.2),0 2px 6px rgba(0,0,0,.4);}
+input[type=range].violet::-moz-range-thumb{border-color:var(--violet);}
+/* number input */
+.numin{display:flex;align-items:center;gap:8px;background:rgba(13,9,34,.5);border:1px solid var(--line-2);border-radius:9px;padding:4px 6px 4px 12px;}
+.numin .pre{font-family:"IBM Plex Mono",monospace;color:var(--indigo-300);font-size:13px;}
+.numin input{flex:1;background:none;border:none;outline:none;color:#fff;font-family:"IBM Plex Mono",monospace;font-size:15px;width:100%;padding:6px 0;}
+/* segmented control */
+.seg{display:inline-flex;background:rgba(13,9,34,.5);border:1px solid var(--line-2);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap;}
+.seg button{font-family:"Inter",sans-serif;font-size:13px;font-weight:500;color:var(--indigo-200);
+  background:none;border:none;border-radius:7px;padding:8px 14px;cursor:pointer;transition:.18s;}
+.seg button:hover{color:#fff;background:rgba(124,111,219,.18);}
+.seg button.on{background:linear-gradient(90deg,var(--cyan),var(--cyan-bright));color:#0A0720;font-weight:600;}
+.seg.violet button.on{background:linear-gradient(90deg,var(--violet),var(--violet-soft));}
+/* buttons */
+.btn{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:14px;cursor:pointer;border-radius:10px;
+  padding:11px 18px;border:1px solid var(--line-2);background:rgba(124,111,219,.12);color:#fff;transition:.18s;display:inline-flex;align-items:center;gap:8px;}
+.btn:hover{background:rgba(124,111,219,.25);transform:translateY(-1px);}
+.btn.primary{background:linear-gradient(90deg,var(--cyan),var(--cyan-deep));border-color:transparent;color:#04212a;box-shadow:0 6px 18px -6px rgba(33,212,239,.6);}
+.btn.primary:hover{box-shadow:0 8px 22px -6px rgba(33,212,239,.8);}
+.btn.ghost{background:none;}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+/* readouts (LCD style) */
+.readout{background:rgba(8,6,24,.66);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;}
+.readout .rl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--indigo-400);}
+.readout .rv{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:26px;color:var(--cyan);line-height:1.05;margin-top:4px;}
+.readout .rv.v{color:var(--violet);} .readout .rv.w{color:#fff;} .readout .rv.r{color:var(--rose);} .readout .rv.g{color:var(--mint);}
+.readout .rs{font-size:12px;color:var(--indigo-300);margin-top:5px;line-height:1.35;}
+.readgrid{display:grid;gap:10px;}
+.readgrid.g2{grid-template-columns:1fr 1fr;}
+.readgrid.g3{grid-template-columns:repeat(3,1fr);}
+.readgrid.g4{grid-template-columns:repeat(4,1fr);}
+/* legend */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--indigo-200);font-family:"IBM Plex Mono",monospace;}
+.legend .li{display:flex;align-items:center;gap:7px;}
+.legend .sw{width:14px;height:4px;border-radius:3px;}
+/* svg chart */
+.chartwrap{flex:1;min-height:0;position:relative;}
+.chartwrap svg{width:100%;height:100%;display:block;overflow:visible;}
+.gridline{stroke:rgba(173,163,236,.12);stroke-width:1;}
+.axisline{stroke:rgba(173,163,236,.35);stroke-width:1;}
+.axislabel{fill:var(--indigo-400);font-family:"IBM Plex Mono",monospace;font-size:10px;}
+.axistitle{fill:var(--indigo-300);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;}
+.serieslabel{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;}
+.illus{position:absolute;top:2px;right:4px;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--indigo-400);background:rgba(13,9,34,.6);border:1px solid var(--line);border-radius:6px;padding:2px 7px;}
+/* matrix tool */
+.matrix{display:grid;gap:5px;}
+.mcell{border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:7px 4px;cursor:pointer;transition:.15s;border:1px solid transparent;min-height:0;}
+.mcell .mr{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:#fff;}
+.mcell .mm{font-size:9px;color:rgba(255,255,255,.55);font-family:"IBM Plex Mono",monospace;}
+.mcell:hover{transform:scale(1.05);border-color:var(--cyan);z-index:2;}
+.mcell.sel{border-color:var(--cyan);box-shadow:var(--glow-cyan);}
+.mhead{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--cyan);display:flex;align-items:center;justify-content:center;font-weight:600;}
+.mrowlbl{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--indigo-200);display:flex;align-items:center;font-weight:500;}
+/* flow diagram */
+.flowwrap{flex:1;min-height:0;position:relative;}
+.flowwrap svg{width:100%;height:100%;overflow:visible;}
+.fparty{fill:rgba(13,9,34,.7);stroke:var(--line-2);stroke-width:1.5;}
+.fparty.you{stroke:var(--cyan);}
+.fparty.bank{stroke:var(--violet);}
+.fplabel{fill:#fff;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;}
+.fpsub{fill:var(--indigo-300);font-family:"IBM Plex Mono",monospace;font-size:11px;}
+.farrow-cyan{stroke:var(--cyan);} .farrow-violet{stroke:var(--violet);} .farrow-rose{stroke:var(--rose);}
+.fflabel{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;}
+/* bars */
+.barset{display:flex;flex-direction:column;gap:10px;}
+.barrow{display:grid;grid-template-columns:96px 1fr 84px;align-items:center;gap:12px;}
+.barrow .bl{font-size:12.5px;color:var(--indigo-200);font-family:"IBM Plex Mono",monospace;}
+.bartrack{height:22px;background:rgba(124,111,219,.12);border-radius:6px;overflow:hidden;position:relative;}
+.barfill{height:100%;border-radius:6px;transition:width .5s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--cyan-deep),var(--cyan));}
+.barfill.v{background:linear-gradient(90deg,#6a4bb8,var(--violet));}
+.barfill.r{background:linear-gradient(90deg,#c0445f,var(--rose));}
+.barrow .bv{font-family:"IBM Plex Mono",monospace;font-size:13px;color:#fff;text-align:right;font-weight:600;}
+/* small note */
+.note{font-size:12.5px;color:var(--indigo-400);line-height:1.4;}
+.note b{color:var(--indigo-200);}
+/* divider rule */
+.hr{height:1px;background:var(--line);margin:4px 0;}
+/* two-up mini cards */
+.mini2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.minicard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;}
+.minicard .mt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;}
+.minicard.violet .mt{color:var(--violet);}
+.minicard .md{font-size:14.5px;line-height:1.45;color:var(--indigo-200);}
+.minicard .md b{color:#fff;}
+/* ============ NAV BAR ============ */
+#nav{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:50;
+  display:flex;align-items:center;gap:16px;padding:0 22px;
+  background:linear-gradient(0deg,#0A0720,rgba(10,7,32,.86));border-top:1px solid var(--line);
+  backdrop-filter:blur(8px);}
+.navbtn{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--indigo-200);background:rgba(124,111,219,.12);
+  border:1px solid var(--line-2);border-radius:9px;padding:8px 14px;cursor:pointer;transition:.16s;display:flex;align-items:center;gap:7px;}
+.navbtn:hover{color:#fff;background:rgba(124,111,219,.25);}
+.navbtn:disabled{opacity:.35;cursor:default;}
+#counter{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--indigo-300);min-width:74px;text-align:center;}
+#counter b{color:var(--cyan);font-weight:600;}
+#progwrap{flex:1;height:5px;background:rgba(124,111,219,.16);border-radius:5px;overflow:hidden;cursor:pointer;}
+#progfill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .3s;}
+#secnow{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--indigo-300);letter-spacing:.06em;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;}
+#menubtn{margin-left:auto;}
+/* menu overlay */
+#menu{position:fixed;inset:0;z-index:60;background:rgba(8,6,24,.92);backdrop-filter:blur(10px);
+  display:none;padding:40px 48px;overflow:auto;}
+#menu.open{display:block;}
+#menu h2{font-family:"Space Grotesk",sans-serif;color:#fff;font-size:24px;margin-bottom:6px;}
+#menu .msub{font-family:"IBM Plex Mono",monospace;color:var(--indigo-300);font-size:12px;margin-bottom:24px;letter-spacing:.1em;}
+.menugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.menu-sec{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);grid-column:1/-1;margin-top:12px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+.menu-item{text-align:left;background:rgba(124,111,219,.08);border:1px solid var(--line);border-radius:11px;
+  padding:13px 16px;cursor:pointer;transition:.16s;display:flex;gap:12px;align-items:flex-start;}
+.menu-item:hover{background:rgba(33,212,239,.1);border-color:rgba(33,212,239,.4);transform:translateY(-2px);}
+.menu-item .mn{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--cyan);font-weight:600;min-width:26px;}
+.menu-item .mt2{font-size:14px;color:var(--indigo-100);line-height:1.3;}
+.menu-item.tool .mt2::after{content:" ◆";color:var(--cyan);}
+#menuclose{position:fixed;top:30px;right:40px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--indigo-200);
+  background:rgba(124,111,219,.14);border:1px solid var(--line-2);border-radius:9px;padding:9px 15px;cursor:pointer;}
+#menuclose:hover{color:#fff;}
+/* hint toast */
+#hint{position:fixed;bottom:66px;left:50%;transform:translateX(-50%);z-index:55;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--indigo-200);background:rgba(13,9,34,.9);
+  border:1px solid var(--line-2);border-radius:999px;padding:8px 18px;opacity:0;transition:opacity .4s;pointer-events:none;}
+#hint.show{opacity:1;}
+#hint b{color:var(--cyan);}
+.kbd{font-family:"IBM Plex Mono",monospace;background:rgba(124,111,219,.2);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px;font-size:11px;color:#fff;}
+/* tiny tag inline */
+.tg{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--cyan);border:1px solid rgba(33,212,239,.35);border-radius:6px;padding:1px 7px;}
+.tg.v{color:var(--violet);border-color:rgba(155,108,242,.4);}
+.tg.r{color:var(--rose);border-color:rgba(255,107,138,.4);}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important;}
+}
+/* fallback if viewport tiny */
+#rotate{display:none;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="artboard">
+    <div id="deck">
+<!-- ===================== 1 · TITLE ===================== -->
+<section class="slide s-title" data-sec="Opening" data-title="Title">
+  <div class="wrap">
+    <div class="title-kick">International Finance · FIRE 473</div>
+    <div class="title-main">Interest Rate Risk<span class="l2">&amp; Swaps</span></div>
+    <div class="title-sub">A live, interactive walkthrough of Chapter 8 — from day-count conventions and LIBOR to floating-rate loans, futures, forward rate agreements, and the swap markets that re-route global cash flows.</div>
+    <div class="title-meta">
+      <div class="mi"><span class="k">Textbook</span><span class="v">Multinational Business Finance · 16e</span></div>
+      <div class="mi"><span class="k">Authors</span><span class="v">Eiteman · Stonehill · Moffett</span></div>
+      <div class="mi"><span class="k">Format</span><span class="v">60 slides · 15 live tools</span></div>
+    </div>
+    <div class="title-quote">
+      <div class="q">"Confidence in markets is a lot like oxygen. When it's gone for five minutes, it's the only thing you think about."</div>
+      <div class="a">— Warren Buffett, October 1, 2008</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2 · LEARNING OBJECTIVES ===================== -->
+<section class="slide" data-sec="Opening" data-title="Learning objectives">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Chapter 8 &nbsp;<span class="sec">/ Learning objectives</span></div>
+    <h1 class="h1">What this chapter <span class="accent">teaches</span></h1>
+    <div class="body">
+      <div class="cols-3" style="align-content:start;">
+        <div class="card"><div class="ct"><span class="ix">8.1</span></div><p>Interest rate <b style="color:#fff">foundations</b> — how interest is calculated across markets, and the reference rates everyone quotes.</p></div>
+        <div class="card"><div class="ct"><span class="ix">8.2</span></div><p>The <b style="color:#fff">cost of debt</b> for sovereign and corporate borrowers — credit ratings, spreads, and access to capital.</p></div>
+        <div class="card"><div class="ct"><span class="ix">8.3</span></div><p>Interest rate <b style="color:#fff">risk</b> — where it comes from for a multinational, and the menu of ways to manage it.</p></div>
+        <div class="card"><div class="ct"><span class="ix">8.4</span></div><p>Interest rate <b style="color:#fff">futures &amp; FRAs</b> — locking in a future rate before you ever borrow.</p></div>
+        <div class="card"><div class="ct"><span class="ix">8.5</span></div><p>Interest rate <b style="color:#fff">swaps</b> — turning floating into fixed, dollars into pounds, without refinancing.</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">★</span> Mini-case</div><p><b style="color:var(--cyan)">Replacing LIBOR</b> — re-laying the tracks of a $350-trillion financial system.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">FIRE 473 · Chapter 8</div>
+  <div class="pageno"><b>02</b> / 60</div>
+</section>
+
+<!-- ===================== 3 · HOW TO USE ===================== -->
+<section class="slide" data-sec="Opening" data-title="How to use this deck">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Before we start</div>
+    <h1 class="h1">This deck is a <span class="accent">working instrument</span></h1>
+    <p class="lead">Throughout, you'll find live tools you can actually run — no coding, no setup. Move a slider, pick a scenario, watch the finance happen. Anyone can drive them.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card hl">
+            <div class="ct">Spot a live tool</div>
+            <p>Any slide with the <span class="badge-live"><span class="pulse"></span>Live tool</span> badge has a real, runnable calculator or simulator built right into the slide. Inputs are on the left; results update instantly on the right.</p>
+          </div>
+          <div class="card">
+            <div class="ct">How to interact</div>
+            <ul class="bullets" style="margin-top:4px">
+              <li><b>Drag the sliders</b> — the number next to each label updates live.</li>
+              <li><b>Click a preset</b> — buttons load a scenario straight from the textbook.</li>
+              <li><b>Press the run button</b> — animations play the cash flows step by step.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="ct">Getting around</div>
+            <ul class="bullets violet" style="margin-top:4px">
+              <li>Use the <span class="kbd">←</span> <span class="kbd">→</span> arrow keys, or the buttons at the bottom.</li>
+              <li>Press <span class="kbd">M</span> or tap <b>Menu</b> to jump to any section or tool.</li>
+              <li>The bar at the bottom shows where you are in the chapter.</li>
+            </ul>
+          </div>
+          <div class="callout">
+            <span class="ci">Note on the charts</span>
+            Where the textbook plots real market history (LIBOR over decades, SOFR vs LIBOR, sovereign spreads), this deck uses <b>illustrative</b> shapes that match the textbook's story — clearly labelled, so the lesson is honest even where the exact data isn't reproduced.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Orientation</div>
+  <div class="pageno"><b>03</b> / 60</div>
+</section>
+
+<!-- ===================== 4 · ROADMAP ===================== -->
+<section class="slide" data-sec="Opening" data-title="Chapter roadmap">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>The big picture</div>
+    <h1 class="h1">Two prices rule the multinational's world: <span class="accent">interest rates</span> and exchange rates</h1>
+    <p class="lead">Every firm — domestic or multinational, large or small, leveraged or not — is sensitive to changes in interest rates. Chapter 8 builds from how rates are quoted to the derivatives that tame them.</p>
+    <div class="body">
+      <div class="flowwrap" id="roadmapviz"></div>
+    </div>
+  </div>
+  <div class="sectiontag">Roadmap</div>
+  <div class="pageno"><b>04</b> / 60</div>
+</section>
+
+<!-- ===================== 5 · SECTION 8.1 DIVIDER ===================== -->
+<section class="slide s-divider" data-sec="8.1 · Interest Rate Foundations" data-title="Section 8.1 — Foundations" data-divider="1">
+  <div class="wrap">
+    <div class="div-num">8.1</div>
+    <div class="div-eyebrow">Section One</div>
+    <div class="div-title">Interest Rate Foundations</div>
+    <div class="div-sub">Before any borrowing or hedging, two questions: how is interest actually counted, and which reference rate is everyone quoting against?</div>
+    <div class="div-list">
+      <div class="di"><b>›</b> Day-count conventions</div>
+      <div class="di"><b>›</b> The reference rate: LIBOR</div>
+      <div class="di"><b>›</b> 35 rates, 5 currencies, 7 maturities</div>
+    </div>
+  </div>
+  <div class="pageno"><b>05</b> / 60</div>
+</section>
+
+<!-- ===================== 6 · INTEREST RATE CALCULATIONS ===================== -->
+<section class="slide" data-sec="8.1 · Interest Rate Foundations" data-title="Interest rate calculations">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.1 · Foundations</div>
+    <h1 class="h1">Same loan, same rate — <span class="accent">different interest</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <p class="lead-big">International interest calculations differ in two small ways that move real money:</p>
+          <div class="mini2">
+            <div class="minicard"><div class="mt">Difference 1</div><div class="md">How many <b>days are counted</b> in the period — the exact number, or an assumed 30 per month.</div></div>
+            <div class="minicard violet"><div class="mt">Difference 2</div><div class="md">How many <b>days are in a year</b> for financial purposes — 360 or 365.</div></div>
+          </div>
+          <div class="callout"><span class="ci">The headline</span>On a $10M loan at 5.500% for 28 days, the International and Swiss conventions — both 360-day years — differ by <b>$3,055.56</b>, purely from counting 30 days instead of 28. Calculation method matters.</div>
+        </div>
+        <div class="stack">
+          <div class="formula">
+interest = rate &times; principal &times; <span class="c">days&nbsp;used</span> / <span class="v">days&nbsp;per&nbsp;year</span>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>Convention</th><th>Day count</th><th>Year</th><th style="text-align:right">Interest</th></tr></thead>
+            <tbody>
+              <tr><td>International</td><td>exact</td><td>360</td><td class="n">$42,777.78</td></tr>
+              <tr><td>British</td><td>exact</td><td>365</td><td class="n">$42,191.78</td></tr>
+              <tr class="em"><td>Swiss (Eurobond)</td><td>30/month</td><td>360</td><td class="n">$45,833.33</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><b>Why Swiss is highest:</b> it counts 30 days instead of the actual 28, over a short 360-day year.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.1</div>
+  <div class="pageno"><b>06</b> / 60</div>
+</section>
+
+<!-- ===================== 7 · TOOL 1 — DAY COUNT CALCULATOR ===================== -->
+<section class="slide" data-sec="8.1 · Interest Rate Foundations" data-title="Tool — Day-count calculator" data-tool="1">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.1 · Live tool 01 &nbsp;<span class="sec">/ Day-count conventions</span></div>
+    <h1 class="h1">Day-count <span class="accent">calculator</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 01</span> Three conventions, one loan</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control">
+              <label>Loan principal <span class="val" id="t1-pval">$10,000,000</span></label>
+              <input type="range" id="t1-principal" min="1000000" max="50000000" step="500000" value="10000000">
+            </div>
+            <div class="control">
+              <label>Annual interest rate <span class="val" id="t1-rval">5.500%</span></label>
+              <input type="range" id="t1-rate" min="0.5" max="12" step="0.05" value="5.5">
+            </div>
+            <div class="control">
+              <label>Exact days in the period <span class="val" id="t1-dval">28 days</span></label>
+              <input type="range" id="t1-days" min="1" max="90" step="1" value="28">
+            </div>
+            <div class="hr"></div>
+            <div class="note">Set a loan, a rate, and how many days the money is actually borrowed. The three market conventions disagree about the interest owed — by design.</div>
+            <div class="btnrow"><button class="btn ghost" id="t1-reset">↺ Reset to textbook</button></div>
+          </div>
+          <div class="vizpane">
+            <div class="readgrid g3">
+              <div class="readout"><div class="rl">International · exact/360</div><div class="rv" id="t1-intl">$42,777.78</div><div class="rs">most common globally</div></div>
+              <div class="readout"><div class="rl">British · exact/365</div><div class="rv w" id="t1-brit">$42,191.78</div><div class="rs">lowest — longest year</div></div>
+              <div class="readout"><div class="rl">Swiss · 30/360</div><div class="rv v" id="t1-swiss">$45,833.33</div><div class="rs">highest — assumed days</div></div>
+            </div>
+            <div class="barset" id="t1-bars" style="margin-top:6px"></div>
+            <div class="callout" style="margin-top:auto"><span class="ci">Day-count effect · both 360-day</span>The International and Swiss conventions both use a 360-day year, so their gap — <b id="t1-spread">$3,055.56</b> — comes purely from counting 30 assumed days instead of the 28 actual ones.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 01</div>
+  <div class="pageno"><b>07</b> / 60</div>
+</section>
+
+<!-- ===================== 8 · REFERENCE RATE / LIBOR ===================== -->
+<section class="slide" data-sec="8.1 · Interest Rate Foundations" data-title="The reference rate: LIBOR">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.1 · Foundations</div>
+    <h1 class="h1">The reference rate: <span class="accent">LIBOR</span></h1>
+    <p class="lead">A reference rate is the rate used in a standardized quotation, loan agreement, or derivative valuation. For 50 years, the benchmark was the London Interbank Offered Rate.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">What a reference rate does</div><p>It's the agreed starting point. An individual borrower's rate is built on top of it — the reference rate, plus a spread for that borrower's credit quality.</p></div>
+          <div class="formula">borrower&rsquo;s&nbsp;rate&nbsp;=&nbsp;<span class="c">reference&nbsp;rate</span>&nbsp;+&nbsp;<span class="v">credit&nbsp;spread</span></div>
+          <div class="note"><b>Two families of reference rate:</b> interbank rates (LIBOR — lending between major banks) and government rates (U.S. Treasury bills, notes, bonds).</div>
+        </div>
+        <div class="stack">
+          <div class="card hl"><div class="ct">Why the term structure matters</div><p>LIBOR is quoted for many maturities, so a borrower and lender can lock a market-based rate for a <b style="color:var(--cyan)">specific</b> coming period — known to both parties in advance. That forward-looking feature is fundamental to borrowers.</p></div>
+          <div class="statrow" style="gap:34px">
+            <div class="stat"><div class="num">35</div><div class="lbl">distinct LIBOR rates quoted globally each business day</div></div>
+            <div class="stat"><div class="num v">3-mo</div><div class="lbl">USD is the single most-used rate for loans &amp; derivatives</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.1</div>
+  <div class="pageno"><b>08</b> / 60</div>
+</section>
+
+<!-- ===================== 9 · LIBOR ANATOMY ===================== -->
+<section class="slide" data-sec="8.1 · Interest Rate Foundations" data-title="LIBOR anatomy">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.1 · Foundations</div>
+    <h1 class="h1">5 currencies &times; 7 maturities = <span class="accent">35 rates</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">Administered by the IBA</div><p>ICE LIBOR is run by the ICE Benchmark Administration. For decades before that, it was calculated and published by the British Bankers Association.</p></div>
+          <div class="minicard"><div class="mt">Five currencies</div><div class="md"><b>USD</b> · <b>EUR</b> · <b>GBP</b> · <b>JPY</b> · <b>CHF</b></div></div>
+          <div class="minicard violet"><div class="mt">Seven maturities</div><div class="md">overnight · 1 week · <b>1, 2, 3, 6, 12 months</b></div></div>
+        </div>
+        <div class="stack">
+          <div class="callout"><span class="ci">Quoted annualized</span>All ICE LIBOR rates are stated on an annual basis. An overnight GBP quote of 2.00000% means a bank expects to pay 2% &divide; 365 on the principal for that single night.</div>
+          <div class="card"><div class="ct">Not just London</div><p>Most regional financial centers build their own interbank offered rates for local agreements: <span class="tg">PIBOR</span> Paris, <span class="tg">MIBOR</span> Madrid, <span class="tg">SIBOR</span> Singapore, and more.</p></div>
+          <div class="note">Explore the full daily matrix next — every cell is a real, quotable rate.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.1</div>
+  <div class="pageno"><b>09</b> / 60</div>
+</section>
+
+<!-- ===================== 10 · TOOL 2 — LIBOR MATRIX ===================== -->
+<section class="slide" data-sec="8.1 · Interest Rate Foundations" data-title="Tool — LIBOR rate matrix" data-tool="2">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.1 · Live tool 02 &nbsp;<span class="sec">/ The 35-rate matrix</span></div>
+    <h1 class="h1">The daily LIBOR <span class="accent">matrix</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 02</span> 5 currencies × 7 maturities</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split-wide">
+          <div class="controls">
+            <div class="note">This is a stylized snapshot of the full daily matrix. <b>Click any cell</b> to read it like a banker would. Each currency has its own term structure — short rates and long rates differ.</div>
+            <div class="hr"></div>
+            <div class="readout"><div class="rl">Selected rate</div><div class="rv" id="t2-rate">5.31%</div><div class="rs" id="t2-desc">3-month US dollar LIBOR</div></div>
+            <div class="readout"><div class="rl">What this rate prices</div><div class="rs" id="t2-use" style="margin-top:2px;font-size:13px;color:var(--indigo-100)">Business loans of every kind and a huge range of financial derivatives. The 3-month USD rate is the single most-used benchmark.</div></div>
+            <span class="illus" style="position:static;display:inline-block;width:fit-content">Illustrative snapshot</span>
+          </div>
+          <div class="vizpane">
+            <div class="matrix" id="t2-matrix" style="flex:1;grid-template-columns:62px repeat(7,1fr);grid-template-rows:30px repeat(5,1fr)"></div>
+            <div class="legend" style="margin-top:6px"><div class="li"><span class="sw" style="background:var(--cyan-deep)"></span>lower rate</div><div class="li"><span class="sw" style="background:var(--cyan)"></span>mid</div><div class="li"><span class="sw" style="background:var(--cyan-bright)"></span>higher rate</div><div class="li" style="margin-left:auto;color:var(--indigo-400)">cell shade ∝ rate level</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 02</div>
+  <div class="pageno"><b>10</b> / 60</div>
+</section>
+
+<!-- ===================== 11 · TOOL 3 — LIBOR HISTORY ===================== -->
+<section class="slide" data-sec="8.1 · Interest Rate Foundations" data-title="Tool — LIBOR through history" data-tool="3">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.1 · Live tool 03 &nbsp;<span class="sec">/ LIBOR through the cycles</span></div>
+    <h1 class="h1">Rates <span class="accent">fall into recessions</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 03</span> 3-month LIBOR across the cycles</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="note">Toggle the five currencies LIBOR is calculated for. Watch the single most dramatic pattern: rates drop <b>leading into</b> every recession as demand for debt falls and central banks ease.</div>
+            <div class="hr"></div>
+            <div class="control"><label>Show currencies</label>
+              <div class="seg" id="t3-cur" style="flex-direction:column;align-items:stretch">
+                <button data-c="usd" class="on">US dollar</button>
+                <button data-c="gbp" class="on">British pound</button>
+                <button data-c="eur">Euro</button>
+                <button data-c="jpy">Japanese yen</button>
+                <button data-c="chf">Swiss franc</button>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="callout"><span class="ci">The pattern</span>From over 10% in the late 1980s to near — and sometimes below — zero after 2008. Central-bank <b>quantitative easing</b> pumped liquidity in after 2008 and again in the 2020 pandemic.</div>
+          </div>
+          <div class="vizpane">
+            <div class="chartwrap"><span class="illus">Illustrative · shape after FRED</span><svg id="t3-chart" viewBox="0 0 720 420" preserveAspectRatio="none"></svg></div>
+            <div class="legend" id="t3-legend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 03</div>
+  <div class="pageno"><b>11</b> / 60</div>
+</section>
+<!-- ===================== 12 · SECTION 8.2 DIVIDER ===================== -->
+<section class="slide s-divider" data-sec="8.2 · The Cost of Debt" data-title="Section 8.2 — Cost of Debt" data-divider="1">
+  <div class="wrap">
+    <div class="div-num">8.2</div>
+    <div class="div-eyebrow">Section Two</div>
+    <div class="div-title">The Cost of Debt</div>
+    <div class="div-sub">Every borrower — company or government — carries its own credit quality. That quality decides not just the rate it pays, but how much capital it can reach at all.</div>
+    <div class="div-list">
+      <div class="di"><b>›</b> Credit ratings &amp; spreads</div>
+      <div class="di"><b>›</b> Credit vs repricing risk</div>
+      <div class="di"><b>›</b> Sovereign &amp; European debt</div>
+    </div>
+  </div>
+  <div class="pageno"><b>12</b> / 60</div>
+</section>
+
+<!-- ===================== 13 · COST OF DEBT FORMULA ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Cost of debt = base + premium">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">Two components, <span class="accent">always</span></h1>
+    <p class="lead">The cost of debt for any borrower is a base rate plus a credit risk premium for that specific borrower's assessed quality.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="formula" style="font-size:24px;text-align:center;padding:30px">
+k<span class="sub">Debt</span>&nbsp;=&nbsp;<span class="c">k<span class="sub">US$</span></span>&nbsp;+&nbsp;<span class="v">RPM<span class="sub">Rating</span></span>
+          </div>
+          <div class="mini2">
+            <div class="minicard"><div class="mt" style="color:var(--cyan)">Base rate · k<sub>US$</sub></div><div class="md">A reference rate like LIBOR, or a <b>risk-free</b> rate such as U.S. Treasury bills.</div></div>
+            <div class="minicard violet"><div class="mt">Credit risk premium · RPM</div><div class="md">The extra rate that compensates the lender for <b>this borrower's</b> credit risk.</div></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card hl"><div class="ct">Quality buys two things</div><p>A borrower's credit quality determines both the <b style="color:var(--cyan)">rate</b> it pays and the <b style="color:var(--cyan)">amount</b> of debt it can access. Lower quality means a higher rate — and a smaller pool of willing capital.</p></div>
+          <div class="card"><div class="ct">Who sets the premium</div><p>The premium is keyed to a credit rating from Moody's, Standard &amp; Poor's, or Fitch — each weighing industry, revenue diversity and sustainability, current indebtedness, and operating performance.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.2</div>
+  <div class="pageno"><b>13</b> / 60</div>
+</section>
+
+<!-- ===================== 14 · THE RATING LADDER ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="The rating ladder">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">The rating ladder &amp; the <span class="accent">investment-grade line</span></h1>
+    <p class="lead">Three agencies, one shared logic. The single most important boundary is the cut between investment grade and speculative grade.</p>
+    <div class="body">
+      <div id="rating-ladder"></div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.4</div>
+  <div class="pageno"><b>14</b> / 60</div>
+</section>
+
+<!-- ===================== 15 · TOOL 4 — COST OF DEBT BUILDER ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Tool — Cost of debt builder" data-tool="4">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Live tool 04 &nbsp;<span class="sec">/ Build a borrower's rate</span></div>
+    <h1 class="h1">Cost-of-debt <span class="accent">builder</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 04</span> Base rate + credit spread</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control"><label>Credit rating <span class="val" id="t4-rlabel">A</span></label>
+              <input type="range" id="t4-rating" min="0" max="6" step="1" value="2">
+              <div class="sub" id="t4-grade">Investment grade · reliable repayment</div>
+            </div>
+            <div class="control"><label>5-year U.S. Treasury (base) <span class="val" id="t4-tval">1.74%</span></label>
+              <input type="range" id="t4-treas" min="0.5" max="6" step="0.05" value="1.74" class="violet">
+              <div class="sub">The risk-free base that all corporate credits are priced over.</div>
+            </div>
+            <div class="hr"></div>
+            <div class="note">Slide through the rating scale. Credit spreads stay tiny across investment grade — then climb sharply into speculative territory. <span class="illus" style="position:static;display:inline-block">Spreads from Exhibit 8.4</span></div>
+          </div>
+          <div class="vizpane">
+            <div class="readgrid g3">
+              <div class="readout"><div class="rl">Base · Treasury</div><div class="rv v" id="t4-base">1.74%</div></div>
+              <div class="readout"><div class="rl">+ Credit spread</div><div class="rv" id="t4-spread">0.61%</div></div>
+              <div class="readout"><div class="rl">= Cost of debt</div><div class="rv w" id="t4-total">2.35%</div></div>
+            </div>
+            <div class="barset" id="t4-bar" style="margin-top:4px"></div>
+            <div class="callout" id="t4-msg" style="margin-top:auto"><span class="ci">Reading it</span>An average single-A borrower pays about <b>0.61%</b> over Treasuries — a minor premium. A single-B borrower pays a full <b>5.27%</b> more.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 04</div>
+  <div class="pageno"><b>15</b> / 60</div>
+</section>
+
+<!-- ===================== 16 · IG VS SPECULATIVE ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Investment vs speculative grade">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">Investment grade vs <span class="accent">speculative grade</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="card hl" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="ct" style="font-size:22px">Investment grade</div>
+          <div class="chips" style="margin:10px 0 16px"><span class="chip"><b>Baa3 / BBB-</b> and above</span></div>
+          <p style="font-size:16px;line-height:1.55;color:var(--indigo-100)">A high-quality borrower expected to repay a new obligation in a timely manner <b style="color:#fff">regardless</b> of market events or business performance. Credit spreads are small — debt at rates only slightly above the U.S. Treasury.</p>
+        </div>
+        <div class="card" style="border-color:rgba(255,107,138,.3);background:rgba(255,107,138,.05);display:flex;flex-direction:column;justify-content:center">
+          <div class="ct" style="font-size:22px;color:var(--rose-soft)">Speculative grade</div>
+          <div class="chips" style="margin:10px 0 16px"><span class="chip" style="border-color:rgba(255,107,138,.4)"><b style="color:var(--rose)">Ba1 / BB+</b> and below</span></div>
+          <p style="font-size:16px;line-height:1.55;color:var(--indigo-100)">A riskier borrower that — depending on the downturn or business shock — may struggle to service new debt. The market charges a hefty premium: the average single-B paid <b style="color:var(--rose)">+5.27%</b> over Treasuries.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.2</div>
+  <div class="pageno"><b>16</b> / 60</div>
+</section>
+
+<!-- ===================== 17 · SPREADS OVER MATURITY ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Spreads widen with maturity">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">The yield curve is the <span class="accent">base</span>; corporates price above it</h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <p class="lead-big">The U.S. Treasury yield curve sets the base rates at which all corporate credits are then priced.</p>
+          <ul class="bullets">
+            <li>The curve is fairly flat but <b>upward sloping</b> — short-term funds are cheaper than long-term.</li>
+            <li>Spreads stay small for investment grade, then rise <b>dramatically</b> below BBB.</li>
+            <li>Only two U.S. firms still hold AAA: <b>Microsoft</b> and <b>Johnson &amp; Johnson</b> (ExxonMobil lost it in spring 2016).</li>
+          </ul>
+        </div>
+        <div class="stack">
+          <div class="callout"><span class="ci">Every country, same structure</span>Each country with an established financial system has its own version: a government yield curve, plus corporate borrowing priced above it. After the U.S., the largest are the EU, the U.K., and Japan.</div>
+          <div class="statrow">
+            <div class="stat"><div class="num">155</div><div class="lbl">basis-point spread at BBB, long maturities</div></div>
+            <div class="stat"><div class="num v">232</div><div class="lbl">basis points by BB — speculative jumps</div></div>
+          </div>
+          <div class="note">Explore the full term structure across ratings in the next tool.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.5</div>
+  <div class="pageno"><b>17</b> / 60</div>
+</section>
+
+<!-- ===================== 18 · TOOL 5 — CREDIT SPREAD CURVE ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Tool — Credit spread curves" data-tool="5">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Live tool 05 &nbsp;<span class="sec">/ Credit spread term structure</span></div>
+    <h1 class="h1">Credit spread <span class="accent">yield curves</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 05</span> Yield by rating &amp; maturity</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control"><label>Compare this rating to Treasuries</label>
+              <div class="seg" id="t5-rating" style="flex-wrap:wrap">
+                <button data-r="AAA">AAA</button><button data-r="AA">AA</button>
+                <button data-r="A" class="on">A</button><button data-r="BBB">BBB</button>
+                <button data-r="BB">BB</button><button data-r="B">B</button><button data-r="CCC">CCC</button>
+              </div>
+            </div>
+            <div class="control"><label>Maturity <span class="val" id="t5-mlabel">5 years</span></label>
+              <input type="range" id="t5-mat" min="1" max="10" step="1" value="5">
+            </div>
+            <div class="hr"></div>
+            <div class="readout"><div class="rl" id="t5-rl">A spread over Treasury · 5yr</div><div class="rv" id="t5-spread">61 bps</div><div class="rs" id="t5-rs">A yields 2.35% vs Treasury 1.74%</div></div>
+            <div class="note"><span class="illus" style="position:static;display:inline-block">Illustrative · anchored to Exhibit 8.4–8.5</span></div>
+          </div>
+          <div class="vizpane">
+            <div class="chartwrap"><svg id="t5-chart" viewBox="0 0 720 400" preserveAspectRatio="none"></svg></div>
+            <div class="legend" id="t5-legend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 05</div>
+  <div class="pageno"><b>18</b> / 60</div>
+</section>
+
+<!-- ===================== 19 · CREDIT VS REPRICING RISK ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Credit vs repricing risk">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">Two risks a borrower must <span class="accent">never confuse</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="ct" style="font-size:21px">Credit risk <span style="font-weight:400;color:var(--indigo-300);font-size:15px">· roll-over risk</span></div>
+          <p style="font-size:16px;line-height:1.55;color:var(--indigo-100);margin-top:6px">At renewal, the lender may <b style="color:#fff">re-classify your creditworthiness</b>. That can change fees, change the interest rate, alter your credit line — or end in outright denial.</p>
+          <div class="chips" style="margin-top:14px"><span class="chip">trigger: <b>your rating changes</b></span></div>
+        </div>
+        <div class="card hl" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="ct" style="font-size:21px">Repricing risk</div>
+          <p style="font-size:16px;line-height:1.55;color:var(--indigo-100);margin-top:6px">When a contract's rate <b style="color:var(--cyan)">resets</b>, you face current market conditions on the base rate — a true floating rate. The spread stays; the base moves.</p>
+          <div class="chips" style="margin-top:14px"><span class="chip"><b>the base rate</b> resets to market</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.2</div>
+  <div class="pageno"><b>19</b> / 60</div>
+</section>
+
+<!-- ===================== 20 · SOVEREIGN DEBT ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Sovereign debt">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">Sovereign debt: highest quality, <span class="accent">with caveats</span></h1>
+    <p class="lead">Debt issued by a government is historically the highest-quality debt within its own country — higher than any non-government borrower there.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card hl"><div class="ct">Why governments rank highest</div><p>A sovereign can <b style="color:var(--cyan)">tax</b> its people and, if need be, <b style="color:var(--cyan)">print</b> more money. So it can always service debt denominated in its <b>own</b> currency — one way or another.</p></div>
+          <div class="callout warn"><span class="ci">But both tools have costs</span>Taxation can cause unemployment; printing money causes inflation. The ability exists — it just isn't free.</div>
+        </div>
+        <div class="stack">
+          <div class="card"><div class="ct">Maturities &amp; markets</div><p>A deep market like the U.S. or Japan can issue debt out to 30 years or longer, in its own currency, sold openly to domestic and foreign investors alike.</p></div>
+          <div class="card"><div class="ct">Comparing across currencies</div><p>Interest rates are currency-specific. A direct comparison only works when rates are converted to one currency, or when countries raise debt in a <b>common</b> currency such as the U.S. dollar.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.2</div>
+  <div class="pageno"><b>20</b> / 60</div>
+</section>
+
+<!-- ===================== 21 · SOVEREIGN SPREADS ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Sovereign spreads">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">When governments borrow in <span class="accent">someone else's currency</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <p class="lead-big">Developing-country governments often raise capital in USD, EUR, or JPY — and pay a sovereign spread over the U.S. Treasury.</p>
+          <div class="formula">k<span class="sub">Brazil$</span>&nbsp;=&nbsp;<span class="c">k<span class="sub">US$</span></span>&nbsp;+&nbsp;<span class="v">RPM<span class="sub">Brazil</span></span></div>
+          <div class="note">The spread is the global market's verdict on a sovereign's ability to repay <b>foreign-currency</b> debt — here, dollars it must earn to service.</div>
+        </div>
+        <div class="stack">
+          <div class="callout warn"><span class="ci">Spreads can spike hard</span>For borrowers like Russia or Pakistan, the sovereign spread has periodically been extreme. In early 2015, Russia was cut to <b>speculative</b> — hit by Western sanctions over Ukraine and a collapse in oil, which funds over 50% of its government revenue.</div>
+          <div class="callout"><span class="ci">The other extreme</span>Saudi Aramco — the most profitable company on earth — once borrowed at rates approaching the U.S. Treasury itself.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.6</div>
+  <div class="pageno"><b>21</b> / 60</div>
+</section>
+
+<!-- ===================== 22 · TOOL 6 — SOVEREIGN SPREAD DECOMPOSER ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="Tool — Sovereign spread decomposer" data-tool="6">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Live tool 06 &nbsp;<span class="sec">/ Decompose a sovereign's cost</span></div>
+    <h1 class="h1">Sovereign-spread <span class="accent">decomposer</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 06</span> U.S. base + sovereign spread</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control"><label>Sovereign borrower</label>
+              <div class="seg" id="t6-cty" style="flex-wrap:wrap">
+                <button data-c="china">China</button><button data-c="indonesia">Indonesia</button>
+                <button data-c="brazil" class="on">Brazil</button><button data-c="russia">Russia</button><button data-c="pakistan">Pakistan</button>
+              </div>
+            </div>
+            <div class="control"><label>U.S. Treasury base <span class="val" id="t6-tval">2.00%</span></label>
+              <input type="range" id="t6-treas" min="0.5" max="5" step="0.05" value="2" class="violet">
+            </div>
+            <div class="control"><label>Sovereign spread <span class="val" id="t6-sval">240 bps</span></label>
+              <input type="range" id="t6-spread" min="20" max="4000" step="10" value="240">
+              <div class="sub" id="t6-note">Drag toward 3,900 bps to see Russia's 1998–99 crisis peak.</div>
+            </div>
+            <div class="note"><span class="illus" style="position:static;display:inline-block">Illustrative spreads</span></div>
+          </div>
+          <div class="vizpane">
+            <div class="readgrid g3">
+              <div class="readout"><div class="rl">U.S. dollar base</div><div class="rv v" id="t6-base">2.00%</div></div>
+              <div class="readout"><div class="rl">+ Sovereign spread</div><div class="rv" id="t6-sp">2.40%</div></div>
+              <div class="readout"><div class="rl">= Cost of USD debt</div><div class="rv w" id="t6-total">4.40%</div></div>
+            </div>
+            <div class="barset" id="t6-bar" style="margin-top:4px"></div>
+            <div class="callout" id="t6-msg" style="margin-top:auto"><span class="ci">Market's verdict</span>The wider the spread, the more the market doubts this government's ability to repay dollars on time.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 06</div>
+  <div class="pageno"><b>22</b> / 60</div>
+</section>
+
+<!-- ===================== 23 · EUROPEAN SOVEREIGN DEBT ===================== -->
+<section class="slide" data-sec="8.2 · The Cost of Debt" data-title="European sovereign debt">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.2 · Cost of Debt</div>
+    <h1 class="h1">The euro's <span class="accent">unique</span> sovereign puzzle</h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">One currency, many fiscal policies</div><p>Euro members gave up the right to print money — that's the European Central Bank's realm alone. But each keeps its own fiscal policy: spending, taxation, deficits.</p></div>
+          <div class="card hl"><div class="ct">So the market differentiates them</div><p>Each EU sovereign raises debt in the same currency, the euro — yet the market still grades them by credit quality. The result: very different costs of sovereign debt across the union.</p></div>
+        </div>
+        <div class="stack">
+          <div class="callout warn"><span class="ci">The widest gap</span>After the 2008–09 crisis, fears over Greece, Portugal, and Ireland drove their borrowing costs sky-high. In January 2012, Greece borrowed at rates <b>2,400 basis points — 24% — higher</b> than Germany, the highest-quality EU borrower.</div>
+          <div class="statrow">
+            <div class="stat"><div class="num w">Germany</div><div class="lbl">benchmark — lowest EU cost of funds</div></div>
+            <div class="stat"><div class="num r" style="color:var(--rose)">Greece</div><div class="lbl">+2,400 bps over Germany, Jan 2012</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.7</div>
+  <div class="pageno"><b>23</b> / 60</div>
+</section>
+<!-- ===================== 24 · SECTION 8.3 DIVIDER ===================== -->
+<section class="slide s-divider" data-sec="8.3 · Interest Rate Risk" data-title="Section 8.3 — Interest Rate Risk" data-divider="1">
+  <div class="wrap">
+    <div class="div-num">8.3</div>
+    <div class="div-eyebrow">Section Three</div>
+    <div class="div-title">Interest Rate Risk</div>
+    <div class="div-sub">For a non-financial multinational, the single largest interest rate risk is debt service. The structure of that debt — and how you manage it — is where the money is won or lost.</div>
+    <div class="div-list">
+      <div class="di"><b>›</b> Three debt strategies</div>
+      <div class="di"><b>›</b> Floating-rate loans &amp; all-in cost</div>
+      <div class="di"><b>›</b> Four ways to manage</div>
+    </div>
+  </div>
+  <div class="pageno"><b>24</b> / 60</div>
+</section>
+
+<!-- ===================== 25 · BIGGEST RISK ===================== -->
+<section class="slide" data-sec="8.3 · Interest Rate Risk" data-title="Both sides of the balance sheet">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.3 · Interest Rate Risk</div>
+    <h1 class="h1">Risk lives on <span class="accent">both sides</span> of the balance sheet</h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center;border-color:rgba(255,107,138,.25)">
+          <div class="ct" style="font-size:20px">Right side · liabilities</div>
+          <p style="font-size:16px;line-height:1.55;color:var(--indigo-100);margin-top:6px"><b style="color:#fff">Debt service is the #1 interest rate risk.</b> The debt portfolio mixes different maturities, fixed vs floating structures, and multiple currencies — so managing it is complex and always important.</p>
+        </div>
+        <div class="card hl" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="ct" style="font-size:20px">Left side · assets</div>
+          <p style="font-size:16px;line-height:1.55;color:var(--indigo-100);margin-top:6px">The firm's <b style="color:var(--cyan)">marketable securities</b> are interest-sensitive too — potential earnings inflows. Competitive pressure now pushes managers to tighten rate management on both sides.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.3</div>
+  <div class="pageno"><b>25</b> / 60</div>
+</section>
+
+<!-- ===================== 26 · MEDSTAT THREE STRATEGIES ===================== -->
+<section class="slide" data-sec="8.3 · Interest Rate Risk" data-title="MedStat's three strategies">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.3 · Interest Rate Risk</div>
+    <h1 class="h1">MedStat needs <span class="accent">$1M for 3 years</span> — three ways to get it</h1>
+    <p class="lead">U.S. medical-equipment maker MedStat weighs three loan structures. Lowest cost matters — but it isn't the only criterion.</p>
+    <div class="body">
+      <div class="cols-3">
+        <div class="card"><div class="ct"><span class="ix">S1</span> Fixed</div><p><b style="color:#fff">Fixed rate, 3 years.</b> Maximum predictability of cash flows. Sacrifices the upside if rates fall — but also eliminates the risk of rates rising.</p><div class="chips" style="margin-top:12px"><span class="chip">no credit risk</span><span class="chip">no repricing risk</span></div></div>
+        <div class="card hl"><div class="ct"><span class="ix">S2</span> Floating</div><p><b style="color:var(--cyan)">LIBOR + 2%, reset annually.</b> Full funding, no credit risk — but repricing risk is alive and well. A big LIBOR move passes straight through to the borrower.</p><div class="chips" style="margin-top:12px"><span class="chip">flexible</span><span class="chip" style="border-color:rgba(255,107,138,.4)">repricing risk</span></div></div>
+        <div class="card" style="border-color:rgba(155,108,242,.3)"><div class="ct"><span class="ix" style="color:var(--violet);border-color:rgba(155,108,242,.4)">S3</span> Renew yearly</div><p><b style="color:var(--violet-soft)">1-year fixed, renewed annually.</b> Most flexibility — and most risk. Cheaper short end if the curve slopes up, but volatile, and your credit rating may change at renewal.</p><div class="chips" style="margin-top:12px"><span class="chip">most flexible</span><span class="chip" style="border-color:rgba(255,107,138,.4)">credit + repricing</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.3</div>
+  <div class="pageno"><b>26</b> / 60</div>
+</section>
+
+<!-- ===================== 27 · TOOL 7 — DEBT STRATEGY SIMULATOR ===================== -->
+<section class="slide" data-sec="8.3 · Interest Rate Risk" data-title="Tool — Debt strategy simulator" data-tool="7">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.3 · Live tool 07 &nbsp;<span class="sec">/ Which strategy wins?</span></div>
+    <h1 class="h1">Debt-strategy <span class="accent">simulator</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 07</span> 3-year interest cost on $1M</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control"><label>What do rates do?</label>
+              <div class="seg" id="t7-scn" style="flex-wrap:wrap">
+                <button data-s="stable" class="on">Stable</button><button data-s="rising">Rising</button>
+                <button data-s="falling">Falling</button><button data-s="volatile">Volatile</button>
+              </div>
+            </div>
+            <div class="control"><label>Strategy 3: credit downgrade at renewal?
+              <span class="val" id="t7-dlabel">No</span></label>
+              <div class="seg violet" id="t7-down"><button data-d="0" class="on">No</button><button data-d="1">Yes (+1.5%)</button></div>
+              <div class="sub">Renewing exposes you to a re-rating — for better or worse.</div>
+            </div>
+            <div class="hr"></div>
+            <div class="note">Starting LIBOR is 4.00%. Fixed (S1) locks 6.50%. Floating (S2) is LIBOR + 2%. Renew-yearly (S3) borrows at the cheaper short end, LIBOR + 1%. <span class="illus" style="position:static;display:inline-block">Illustrative</span></div>
+          </div>
+          <div class="vizpane">
+            <div class="readgrid g3">
+              <div class="readout"><div class="rl">S1 · Fixed</div><div class="rv w" id="t7-s1">$195,000</div><div class="rs">total interest, 3 yrs</div></div>
+              <div class="readout"><div class="rl">S2 · Floating</div><div class="rv" id="t7-s2">$180,000</div><div class="rs" id="t7-s2r">LIBOR + 2%</div></div>
+              <div class="readout"><div class="rl">S3 · Renew</div><div class="rv v" id="t7-s3">$150,000</div><div class="rs" id="t7-s3r">LIBOR + 1%</div></div>
+            </div>
+            <div class="barset" id="t7-bar" style="margin-top:4px"></div>
+            <div class="callout" id="t7-msg" style="margin-top:auto"><span class="ci">Verdict</span>Pick a scenario to see which structure costs least — and what it risks.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 07</div>
+  <div class="pageno"><b>27</b> / 60</div>
+</section>
+
+<!-- ===================== 28 · MEDSTAT FLOATING-RATE LOAN ===================== -->
+<section class="slide" data-sec="8.3 · Interest Rate Risk" data-title="The floating-rate loan & AIC">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.3 · Interest Rate Risk</div>
+    <h1 class="h1">The floating-rate loan and its <span class="accent">all-in cost</span></h1>
+    <p class="lead">Floating-rate loans are the most common — and the single largest, most frequently observed corporate interest rate exposure. MedStat borrows $10M at LIBOR + 1.250% for 3 years.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">What's floating, what's fixed</div><p>The LIBOR base resets each year — truly floating. The <b style="color:var(--cyan)">1.250% spread is fixed</b>, known with certainty for the life of the loan. MedStat won't know its true interest cost until the loan is fully repaid.</p></div>
+          <div class="formula" style="font-size:17px">all-in cost (AIC) = IRR of <span class="c">all loan cash flows</span><br><span class="m">proceeds up front · interest · principal at end</span></div>
+        </div>
+        <div class="stack">
+          <div class="callout"><span class="ci">The number</span>With a 1.50% origination fee and LIBOR held at 5.000%, the AIC is <b>6.820%</b> — or <b>6.250%</b> without fees. The fee, paid up front, raises the effective cost.</div>
+          <div class="statrow">
+            <div class="stat"><div class="num">6.820%</div><div class="lbl">all-in cost with origination fees</div></div>
+            <div class="stat"><div class="num v">6.250%</div><div class="lbl">all-in cost without fees</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.8</div>
+  <div class="pageno"><b>28</b> / 60</div>
+</section>
+
+<!-- ===================== 29 · TOOL 8 — AIC CALCULATOR ===================== -->
+<section class="slide" data-sec="8.3 · Interest Rate Risk" data-title="Tool — All-in-cost calculator" data-tool="8">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.3 · Live tool 08 &nbsp;<span class="sec">/ All-in cost of a floating loan</span></div>
+    <h1 class="h1">Floating-rate loan &amp; <span class="accent">all-in-cost</span> calculator</h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 08</span> Cash flows → internal rate of return</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split-wide">
+          <div class="controls">
+            <div class="control"><label>Loan principal <span class="val" id="t8-pval">$10,000,000</span></label>
+              <input type="range" id="t8-principal" min="2000000" max="40000000" step="1000000" value="10000000"></div>
+            <div class="control"><label>Credit spread (fixed) <span class="val" id="t8-sval">1.250%</span></label>
+              <input type="range" id="t8-spread" min="0.25" max="4" step="0.05" value="1.25"></div>
+            <div class="control"><label>Origination fee <span class="val" id="t8-fval">1.50%</span></label>
+              <input type="range" id="t8-fee" min="0" max="3" step="0.05" value="1.5"></div>
+            <div class="control"><label>LIBOR base <span class="val" id="t8-lval">5.00%</span></label>
+              <input type="range" id="t8-libor" min="0.5" max="9" step="0.05" value="5" class="violet"></div>
+            <div class="control"><label>LIBOR path over 3 years</label>
+              <div class="seg" id="t8-path"><button data-p="flat" class="on">Flat</button><button data-p="rising">Rising</button><button data-p="falling">Falling</button></div>
+            </div>
+          </div>
+          <div class="vizpane">
+            <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px;flex:1;min-height:0">
+              <div class="readout" style="display:flex;flex-direction:column">
+                <div class="rl" style="margin-bottom:8px">Cash flow schedule</div>
+                <table class="tbl" id="t8-table" style="font-size:13px"></table>
+              </div>
+              <div class="stack" style="gap:12px">
+                <div class="readout"><div class="rl">All-in cost · with fees</div><div class="rv" id="t8-aic">6.820%</div><div class="rs">IRR of every cash flow</div></div>
+                <div class="readout"><div class="rl">All-in cost · no fees</div><div class="rv v" id="t8-aicnf">6.250%</div><div class="rs">proceeds = full principal</div></div>
+                <div class="readout"><div class="rl">Up-front fee paid</div><div class="rv w" id="t8-feeamt">$150,000</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 08</div>
+  <div class="pageno"><b>29</b> / 60</div>
+</section>
+
+<!-- ===================== 30 · FOUR WAYS TO MANAGE ===================== -->
+<section class="slide" data-sec="8.3 · Interest Rate Risk" data-title="Four ways to manage the risk">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.3 · Interest Rate Risk</div>
+    <h1 class="h1">Once the loan is signed — <span class="accent">four ways</span> to manage the risk</h1>
+    <p class="lead">If MedStat later wants to manage the rate risk on its floating loan, it has a menu of alternatives.</p>
+    <div class="body">
+      <div class="cols-3" style="grid-template-rows:1fr 1fr;grid-template-columns:1fr 1fr">
+        <div class="card"><div class="ct"><span class="ix">1</span> Refinancing</div><p>Go back to the lender, restructure and refinance the whole agreement. Not always possible — and often expensive.</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">2</span> Interest rate futures</div><p>Lock in future interest payments by taking a futures position. Widely accepted in the corporate sector.</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">3</span> Forward rate agreements</div><p>Lock future payments with an FRA — an interest-rate contract much like an FX forward.</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">4</span> Interest rate swaps</div><p>Swap future cash flows with a bank or dealer so the floating payments effectively become fixed.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.3</div>
+  <div class="pageno"><b>30</b> / 60</div>
+</section>
+
+<!-- ===================== 31 · SECTION 8.4 DIVIDER ===================== -->
+<section class="slide s-divider" data-sec="8.4 · Futures &amp; FRAs" data-title="Section 8.4 — Futures & FRAs" data-divider="1">
+  <div class="wrap">
+    <div class="div-num">8.4</div>
+    <div class="div-eyebrow">Section Four</div>
+    <div class="div-title">Futures &amp; Forward<br>Rate Agreements</div>
+    <div class="div-sub">The first two derivative tools: exchange-traded futures and interbank forward rate agreements. Both let a firm lock a rate for a future period — before it borrows.</div>
+    <div class="div-list">
+      <div class="di"><b>›</b> Eurodollar futures</div>
+      <div class="di"><b>›</b> Short to hedge a payment</div>
+      <div class="di"><b>›</b> Forward rate agreements</div>
+    </div>
+  </div>
+  <div class="pageno"><b>31</b> / 60</div>
+</section>
+
+<!-- ===================== 32 · INTEREST RATE FUTURES ===================== -->
+<section class="slide" data-sec="8.4 · Futures &amp; FRAs" data-title="Interest rate futures">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.4 · Futures &amp; FRAs</div>
+    <h1 class="h1">Interest rate <span class="accent">futures</span></h1>
+    <p class="lead">Unlike currency futures, interest rate futures are widely used by corporate treasurers — thanks to deep liquidity, simplicity, and fairly standardized exposures.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">The two workhorses</div><p><b style="color:#fff">Eurodollar futures</b> on the Chicago Mercantile Exchange (CME), and <b style="color:#fff">U.S. Treasury Bond futures</b> on the Chicago Board of Trade (CBOT).</p></div>
+          <div class="formula">yield = <span class="c">100.00 − settlement&nbsp;price</span><br><span class="m">e.g. 100.00 − 94.76 = 5.24%</span></div>
+        </div>
+        <div class="stack">
+          <div class="card hl"><div class="ct">Sizing a eurodollar contract</div><p>Each contract is a 3-month period on $1,000,000 notional. So a one-basis-point move is worth a fixed dollar amount per contract.</p></div>
+          <div class="statrow">
+            <div class="stat"><div class="num">$25</div><div class="lbl">value of 1 basis point, per contract</div></div>
+            <div class="stat"><div class="num v">$2,500</div><div class="lbl">value of a full 1% move, per contract</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.9</div>
+  <div class="pageno"><b>32</b> / 60</div>
+</section>
+
+<!-- ===================== 33 · HEDGING WITH FUTURES ===================== -->
+<section class="slide" data-sec="8.4 · Futures &amp; FRAs" data-title="Hedging with a short position">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.4 · Futures &amp; FRAs</div>
+    <h1 class="h1">To hedge a future payment, <span class="accent">sell a future</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <p class="lead-big">A treasurer worried about a floating-rate payment due later takes a <span class="accent">short</span> position — selling a future she doesn't own.</p>
+          <ul class="bullets">
+            <li>If rates <b>rise</b> as feared, the futures price <b>falls</b> — she closes at a profit.</li>
+            <li>That profit roughly <b>offsets</b> the higher interest on her debt.</li>
+            <li>If rates fall instead, the futures loss wipes out the interest "savings."</li>
+          </ul>
+        </div>
+        <div class="stack">
+          <div class="callout"><span class="ci">The net effect</span>By selling the March futures contract, the manager <b>locks in</b> her interest rate — in the textbook example, 5.24%. Whichever way rates move, the futures position cancels the swing.</div>
+          <div class="card"><div class="ct">Why "short"?</div><p>She's selling something she doesn't own — exactly like shorting a stock or a currency future. The hedge works because futures prices move opposite to interest rates.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.4</div>
+  <div class="pageno"><b>33</b> / 60</div>
+</section>
+
+<!-- ===================== 34 · TOOL 9 — FUTURES HEDGE SIMULATOR ===================== -->
+<section class="slide" data-sec="8.4 · Futures &amp; FRAs" data-title="Tool — Futures hedge simulator" data-tool="9">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.4 · Live tool 09 &nbsp;<span class="sec">/ Watch the hedge offset</span></div>
+    <h1 class="h1">Eurodollar futures <span class="accent">hedge simulator</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 09</span> Short futures vs your interest cost</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="note">You sold March futures at <b>94.76</b>, locking <b>5.24%</b> on a future 3-month payment. Now drag the actual settlement rate and watch the futures gain or loss offset your interest cost.</div>
+            <div class="hr"></div>
+            <div class="control"><label>Contracts sold (short) <span class="val" id="t9-cval">4</span></label>
+              <input type="range" id="t9-contracts" min="1" max="40" step="1" value="4">
+              <div class="sub">Each = $1,000,000 notional · 3 months. 1 bp = $25/contract.</div></div>
+            <div class="control"><label>Actual rate at settlement <span class="val" id="t9-rval">5.24%</span></label>
+              <input type="range" id="t9-rate" min="2" max="8.5" step="0.01" value="5.24" class="violet"></div>
+            <div class="hr"></div>
+            <div class="readout"><div class="rl">Locked rate (the goal)</div><div class="rv w">5.24%</div></div>
+          </div>
+          <div class="vizpane">
+            <div class="readgrid g3">
+              <div class="readout"><div class="rl">Interest cost vs locked</div><div class="rv" id="t9-cost">$0</div><div class="rs" id="t9-costr">no change at the locked rate</div></div>
+              <div class="readout"><div class="rl">Futures P&amp;L (short)</div><div class="rv" id="t9-pnl">$0</div><div class="rs" id="t9-pnlr">profit if rates rise</div></div>
+              <div class="readout"><div class="rl">Net after hedge</div><div class="rv g" id="t9-net">≈ $0</div><div class="rs">rate is locked</div></div>
+            </div>
+            <div class="flowwrap" id="t9-viz"></div>
+            <div class="callout" style="margin-top:auto"><span class="ci">The point</span>The two bars move in <b>opposite</b> directions and cancel. That's the hedge: your effective rate stays at 5.24% no matter where rates go.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 09</div>
+  <div class="pageno"><b>34</b> / 60</div>
+</section>
+
+<!-- ===================== 35 · FUTURES STRATEGIES TABLE ===================== -->
+<section class="slide" data-sec="8.4 · Futures &amp; FRAs" data-title="Futures strategies for exposures">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.4 · Futures &amp; FRAs</div>
+    <h1 class="h1">Two exposures, two <span class="accent">futures strategies</span></h1>
+    <p class="lead">The most common exposure is interest payable on debt. But as firms manage the whole balance sheet, the interest earned on marketable securities matters too.</p>
+    <div class="body">
+      <table class="tbl" style="font-size:16px">
+        <thead><tr><th>Exposure</th><th>Futures action</th><th>If rates rise ↑</th><th>If rates fall ↓</th></tr></thead>
+        <tbody>
+          <tr class="em"><td><b style="color:#fff">Paying</b> interest on a future date</td><td>Sell a future <span class="tg">short</span></td><td>price falls → <b style="color:var(--mint)">profit</b></td><td>price rises → loss</td></tr>
+          <tr><td><b style="color:#fff">Earning</b> interest on a future date</td><td>Buy a future <span class="tg v">long</span></td><td>price falls → loss</td><td>price rises → <b style="color:var(--mint)">profit</b></td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top:18px;max-width:none"><span class="ci">Read it as a hedge</span>Whichever side you're on, the futures profit shows up exactly when your underlying cost rises (or your earnings fall) — so the two offset.</div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.10</div>
+  <div class="pageno"><b>35</b> / 60</div>
+</section>
+
+<!-- ===================== 36 · FORWARD RATE AGREEMENTS ===================== -->
+<section class="slide" data-sec="8.4 · Futures &amp; FRAs" data-title="Forward rate agreements">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.4 · Futures &amp; FRAs</div>
+    <h1 class="h1">Forward rate <span class="accent">agreements</span></h1>
+    <p class="lead">An FRA is an interbank-traded contract to buy or sell interest payments on a notional principal — settled in cash. The buyer locks an interest rate for a term that begins at a future date.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card hl"><div class="ct">The two-way rule</div><p>If rates rise <b style="color:var(--cyan)">above</b> the agreed rate, the seller pays the buyer the extra interest. If rates fall <b style="color:var(--cyan)">below</b> it, the buyer pays the seller the difference.</p></div>
+          <div class="chips"><span class="chip">maturities: <b>1, 3, 6, 9, 12 mo</b></span><span class="chip">cash-settled</span></div>
+        </div>
+        <div class="stack">
+          <div class="card"><div class="ct">Useful but rigid</div><p>Like FX forwards, FRAs are great for individual exposures — but they're firm commitments with little flexibility to enjoy favorable moves.</p></div>
+          <div class="callout warn"><span class="ci">Limited reach</span>Because of limited maturities and currencies, FRAs aren't widely used outside the largest industrial economies and currencies.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.4</div>
+  <div class="pageno"><b>36</b> / 60</div>
+</section>
+
+<!-- ===================== 37 · TOOL 10 — FRA CALCULATOR ===================== -->
+<section class="slide" data-sec="8.4 · Futures &amp; FRAs" data-title="Tool — FRA settlement calculator" data-tool="10">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.4 · Live tool 10 &nbsp;<span class="sec">/ Who pays whom?</span></div>
+    <h1 class="h1">FRA <span class="accent">settlement</span> calculator</h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 10</span> Lock a rate, settle the difference</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="note">You're a borrower who <b>bought</b> an FRA to lock your rate. Move the actual rate and see the cash settlement — and which way it flows.</div>
+            <div class="hr"></div>
+            <div class="control"><label>Notional principal <span class="val" id="t10-nval">$10,000,000</span></label>
+              <input type="range" id="t10-notional" min="1000000" max="50000000" step="1000000" value="10000000"></div>
+            <div class="control"><label>Agreed (locked) rate <span class="val" id="t10-aval">5.00%</span></label>
+              <input type="range" id="t10-agreed" min="1" max="9" step="0.05" value="5"></div>
+            <div class="control"><label>Actual rate at settlement <span class="val" id="t10-rval">5.00%</span></label>
+              <input type="range" id="t10-rate" min="1" max="9" step="0.05" value="5" class="violet"></div>
+            <div class="control"><label>Term <span class="val" id="t10-tval">3 months</span></label>
+              <input type="range" id="t10-term" min="1" max="12" step="1" value="3"></div>
+          </div>
+          <div class="vizpane">
+            <div class="readout" style="text-align:center;padding:22px"><div class="rl" id="t10-dir">At the agreed rate — no payment</div><div class="rv w" id="t10-amt" style="font-size:40px;margin-top:8px">$0</div></div>
+            <div class="flowwrap" id="t10-viz"></div>
+            <div class="callout" style="margin-top:auto"><span class="ci">Symmetry</span>Rates above your lock → the <b>seller pays you</b>, offsetting your higher borrowing cost. Rates below → <b>you pay the seller</b>, the price of certainty. <span class="illus" style="position:static;display:inline-block">undiscounted, for clarity</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 10</div>
+  <div class="pageno"><b>37</b> / 60</div>
+</section>
+<!-- ===================== 38 · SECTION 8.5 DIVIDER ===================== -->
+<section class="slide s-divider" data-sec="8.5 · Interest Rate Swaps" data-title="Section 8.5 — Interest Rate Swaps" data-divider="1">
+  <div class="wrap">
+    <div class="div-num">8.5</div>
+    <div class="div-eyebrow">Section Five</div>
+    <div class="div-title">Interest Rate Swaps</div>
+    <div class="div-sub">A swap is a contract to exchange a series of cash flows. It re-routes a firm's interest payments — turning floating into fixed, or one currency into another — without ever refinancing the debt.</div>
+    <div class="div-list">
+      <div class="di"><b>›</b> Plain-vanilla swaps</div>
+      <div class="di"><b>›</b> Cross-currency swaps</div>
+      <div class="di"><b>›</b> Unwinding &amp; counterparty risk</div>
+    </div>
+  </div>
+  <div class="pageno"><b>38</b> / 60</div>
+</section>
+
+<!-- ===================== 39 · WHAT IS A SWAP ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="What is a swap">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">A swap exchanges a <span class="accent">series of cash flows</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card hl"><div class="ct">Interest rate swap <span style="font-weight:400;color:var(--indigo-300);font-size:14px">· plain-vanilla</span></div><p>One party swaps its <b style="color:var(--cyan)">fixed</b> interest payment for another's <b style="color:var(--cyan)">floating</b> payment. Same currency, different rate structure.</p></div>
+          <div class="card" style="border-color:rgba(155,108,242,.3)"><div class="ct" style="color:var(--violet-soft)">Currency swap <span style="font-weight:400;color:var(--indigo-300);font-size:14px">· cross-currency</span></div><p>Swap the <b style="color:var(--violet-soft)">currencies</b> of debt service — say, Swiss-franc interest for U.S.-dollar interest. A single swap can combine both types.</p></div>
+        </div>
+        <div class="stack">
+          <div class="callout"><span class="ci">Crucial distinction</span>A swap is <b>not a source of capital.</b> It doesn't raise money — it alters the cash flows attached to debt you already have.</div>
+          <div class="card"><div class="ct">Notional principal</div><p>Swap cash flows are interest rates applied to a set amount — the notional principal. The firm chooses it freely: less than, equal to, or even greater than the debt being managed.</p></div>
+          <div class="note">It's also called a <b>coupon swap</b> — the cash flows are interest "coupons."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.5</div>
+  <div class="pageno"><b>39</b> / 60</div>
+</section>
+
+<!-- ===================== 40 · WHY SWAP ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Why swap: the motivation">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">The classic move: <span class="accent">pay fixed, receive floating</span></h1>
+    <p class="lead">A good-credit borrower with floating-rate debt fears rising rates. So it enters a swap to pay a fixed rate and receive floating — synthetically converting floating debt into fixed.</p>
+    <div class="body">
+      <div class="cols-3" style="align-content:center;gap:14px">
+        <div class="card"><div class="ct"><span class="ix">1</span> The worry</div><p>The firm reviews the market and concludes interest rates are <b style="color:#fff">about to rise</b> — threatening higher debt-service payments.</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">2</span> The swap</div><p>It agrees to <b style="color:var(--cyan)">pay fixed</b> and <b style="color:var(--cyan)">receive floating</b>. The floating it receives covers the floating leg of its loan.</p></div>
+        <div class="card"><div class="ct"><span class="ix">3</span> The result</div><p>On a net basis the firm now pays <b style="color:#fff">fixed</b> — without the cost and intricacy of refinancing the original debt.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.5</div>
+  <div class="pageno"><b>40</b> / 60</div>
+</section>
+
+<!-- ===================== 41 · MEDSTAT PLAIN VANILLA ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="MedStat's plain-vanilla swap">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">MedStat locks in <span class="accent">5.100% fixed</span></h1>
+    <p class="lead">MedStat has a $40M loan at 3-month LIBOR + 1.250%. With LIBOR rising, its New York bank quotes a swap: pay 3.850% fixed, receive LIBOR. Notional equals the loan: $40M.</p>
+    <div class="body">
+      <table class="tbl" style="font-size:17px">
+        <thead><tr><th>Debt / swap component</th><th style="text-align:right">Floating</th><th style="text-align:right">Fixed</th></tr></thead>
+        <tbody>
+          <tr><td>Floating-rate loan</td><td class="n">(LIBOR)</td><td class="n">(1.250%)</td></tr>
+          <tr><td>Swap — pay fixed, receive floating</td><td class="n">LIBOR</td><td class="n">(3.850%)</td></tr>
+          <tr class="em"><td><b style="color:#fff">Floating-rate loan after swap</b></td><td class="n">—</td><td class="n">(5.100%)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top:18px;max-width:none"><span class="ci">How it nets out</span>MedStat receives LIBOR from the bank and uses it to pay the LIBOR on its loan — they cancel. What remains is the <b>1.250% spread + 3.850% swap fixed = 5.100%</b>, a pure fixed payment. The plain-vanilla swap is a cheap, fast way to re-shape debt.</div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.11</div>
+  <div class="pageno"><b>41</b> / 60</div>
+</section>
+
+<!-- ===================== 42 · TOOL 11 — PLAIN-VANILLA SWAP BUILDER ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Tool — Plain-vanilla swap builder" data-tool="11">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Live tool 11 &nbsp;<span class="sec">/ Watch LIBOR cancel</span></div>
+    <h1 class="h1">Plain-vanilla swap <span class="accent">builder</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 11</span> Floating loan + swap = fixed</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="note">Move LIBOR anywhere you like. The floating amounts change — but the swap's received LIBOR always cancels the loan's LIBOR, so MedStat's net cost stays <b>fixed</b>.</div>
+            <div class="hr"></div>
+            <div class="control"><label>3-month LIBOR <span class="val" id="t11-lval">2.50%</span></label>
+              <input type="range" id="t11-libor" min="0.5" max="8" step="0.05" value="2.5" class="violet"></div>
+            <div class="control"><label>Swap fixed rate <span class="val" id="t11-fval">3.850%</span></label>
+              <input type="range" id="t11-fixed" min="1" max="7" step="0.05" value="3.85"></div>
+            <div class="control"><label>Credit spread (stays with firm) <span class="val" id="t11-sval">1.250%</span></label>
+              <input type="range" id="t11-spread" min="0.25" max="3" step="0.05" value="1.25"></div>
+            <div class="hr"></div>
+            <div class="readout"><div class="rl">Net cost after swap (fixed)</div><div class="rv" id="t11-net">5.100%</div><div class="rs">= credit spread + swap fixed</div></div>
+          </div>
+          <div class="vizpane">
+            <div class="flowwrap" id="t11-viz"></div>
+            <div class="readgrid g4" style="margin-top:4px">
+              <div class="readout"><div class="rl">Pay on loan</div><div class="rv r" id="t11-loan" style="font-size:18px">−7.50%</div></div>
+              <div class="readout"><div class="rl">Receive (swap)</div><div class="rv g" id="t11-recv" style="font-size:18px">+2.50%</div></div>
+              <div class="readout"><div class="rl">Pay fixed (swap)</div><div class="rv r" id="t11-pay" style="font-size:18px">−3.85%</div></div>
+              <div class="readout"><div class="rl">LIBOR nets to</div><div class="rv w" id="t11-cancel" style="font-size:18px">0.00%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 11</div>
+  <div class="pageno"><b>42</b> / 60</div>
+</section>
+
+<!-- ===================== 43 · CREDIT SPREAD UNTOUCHED ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="The spread stays with the firm">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">The swap never touches your <span class="accent">credit spread</span></h1>
+    <p class="lead">The swap deals only with the core floating component — LIBOR. The 1.250% credit spread stays entirely with MedStat. Two principles explain why.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center"><div class="ct"><span class="ix">i</span> No individual credit risk</div><p style="font-size:16px;line-height:1.55;color:var(--indigo-100)">The swap market <b style="color:#fff">won't take on any single borrower's credit risk</b> — only the core fixed and floating-rate foundations. All firms swap at fixed versus LIBOR; the market doesn't differentiate by participant.</p></div>
+        <div class="card hl" style="display:flex;flex-direction:column;justify-content:center"><div class="ct"><span class="ix">ii</span> The spread is already fixed</div><p style="font-size:16px;line-height:1.55;color:var(--indigo-100)">The credit spread is a <b style="color:var(--cyan)">fixed</b> component that doesn't change over the loan's life. So MedStat's final obligation after the swap is purely fixed — at the combined 5.100%.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.5</div>
+  <div class="pageno"><b>43</b> / 60</div>
+</section>
+
+<!-- ===================== 44 · PLAIN-VANILLA STRATEGIES ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Plain-vanilla swap strategies">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">Two reasons firms swap: <span class="accent">structure</span> &amp; <span class="accent">cost</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">Debt structure</div><p><b style="color:#fff">High-grade firms</b> (Walmart, IBM) raise large fixed-rate debt, then swap selected amounts to floating — adjusting the fixed/floating mix without new issuance fees.</p><p style="margin-top:8px"><b style="color:#fff">Lower-grade firms</b> often can't reach the fixed market, so they raise floating and swap into fixed when it's attractive.</p></div>
+        </div>
+        <div class="stack">
+          <div class="card hl"><div class="ct">Debt cost</div><p>MedStat could swap into an all-in fixed cost of <b style="color:var(--cyan)">5.100%</b> when banks were quoting direct 3-year fixed loans at <b>5.20–5.30%</b>. The swap simply wins.</p></div>
+          <div class="callout"><span class="ci">The treasurer's bar</span>Savings may be 30, 40, even 50 basis points — or tiny. One treasurer told the author: unless a deal saves at least <b>15–20 bps</b>, he didn't want to hear from the banker.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.5</div>
+  <div class="pageno"><b>44</b> / 60</div>
+</section>
+<!-- ===================== 45 · CROSS-CURRENCY SWAPS ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Cross-currency swaps">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">Swapping <span class="accent">across currencies</span></h1>
+    <p class="lead">Since swap rates derive from each currency's yield curve, a firm can swap across currencies. The usual motive: match the currency of debt service to the currency of future revenues.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">Why firms do it</div><p>Firms often raise capital where it's cheapest — not where they earn. Having borrowed, they swap repayment into the currency of their future operating cash inflows.</p></div>
+          <div class="callout"><span class="ci">In hours, not weeks</span>Any of these swaps can be arranged with a dealer in a matter of hours, at a fraction of the cost of actually borrowing in those currencies.</div>
+        </div>
+        <div class="stack">
+          <div class="card hl"><div class="ct">One stream, many destinations</div><p style="margin-bottom:10px">A 10-year fixed <b>2.29% USD</b> cash flow could be swapped to any of these fixed rates:</p>
+            <table class="tbl">
+              <tbody>
+                <tr><td>Euro</td><td class="n">0.83%</td><td>British pound</td><td class="n">1.87%</td></tr>
+                <tr><td>Swiss franc</td><td class="n">0.55%</td><td>Japanese yen</td><td class="n">0.55%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.13</div>
+  <div class="pageno"><b>45</b> / 60</div>
+</section>
+
+<!-- ===================== 46 · MEDSTAT CROSS-CURRENCY ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="MedStat's cross-currency swap">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">MedStat swaps dollars for <span class="accent">pounds</span></h1>
+    <p class="lead">MedStat signed a British sales contract — a natural inflow of pounds for three years. So it enters a 3-year swap: pay British pounds, receive U.S. dollars, both fixed.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card hl"><div class="ct">Two differences from plain-vanilla</div>
+            <ul class="bullets" style="margin-top:4px">
+              <li>The <b>spot rate sets the notional</b> in the target currency: $10M ÷ $1.5600 = <b style="color:var(--cyan)">£6,410,256</b>.</li>
+              <li>The <b>notional principals are exchanged</b> — because they're in two currencies whose exchange rate can move.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="chips"><span class="chip">receive <b>1.26%</b> fixed USD</span><span class="chip">pay <b>1.15%</b> fixed GBP</span></div>
+          <table class="tbl">
+            <thead><tr><th></th><th style="text-align:right">Year 1</th><th style="text-align:right">Year 2</th><th style="text-align:right">Year 3</th></tr></thead>
+            <tbody>
+              <tr><td>Receive USD</td><td class="n">$126k</td><td class="n">$126k</td><td class="n">$10,126k</td></tr>
+              <tr><td>Pay GBP</td><td class="n">£73.7k</td><td class="n">£73.7k</td><td class="n">£6,484k</td></tr>
+            </tbody>
+          </table>
+          <div class="note">At inception, both sides have the same net present value.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit 8.14</div>
+  <div class="pageno"><b>46</b> / 60</div>
+</section>
+
+<!-- ===================== 47 · TOOL 12 — CROSS-CURRENCY SWAP VISUALIZER ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Tool — Cross-currency swap" data-tool="12">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Live tool 12 &nbsp;<span class="sec">/ Build the two-currency flows</span></div>
+    <h1 class="h1">Cross-currency swap <span class="accent">visualizer</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 12</span> Pay pounds · receive dollars</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split-wide">
+          <div class="controls">
+            <div class="control"><label>U.S. dollar notional <span class="val" id="t12-nval">$10,000,000</span></label>
+              <input type="range" id="t12-notional" min="2000000" max="30000000" step="1000000" value="10000000"></div>
+            <div class="control"><label>Spot rate ($ per £1) <span class="val" id="t12-spval">$1.5600</span></label>
+              <input type="range" id="t12-spot" min="1.1" max="2" step="0.005" value="1.56" class="violet"></div>
+            <div class="control"><label>Receive — fixed USD <span class="val" id="t12-uval">1.26%</span></label>
+              <input type="range" id="t12-usd" min="0.2" max="4" step="0.01" value="1.26"></div>
+            <div class="control"><label>Pay — fixed GBP <span class="val" id="t12-gval">1.15%</span></label>
+              <input type="range" id="t12-gbp" min="0.2" max="4" step="0.01" value="1.15"></div>
+            <div class="hr"></div>
+            <div class="readout"><div class="rl">GBP notional = $ ÷ spot</div><div class="rv v" id="t12-gnotional">£6,410,256</div><div class="rs">set once, at inception</div></div>
+          </div>
+          <div class="vizpane">
+            <div class="flowwrap" id="t12-viz" style="flex:0 0 130px"></div>
+            <div class="readout" style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div class="rl" style="margin-bottom:8px">Contractual cash flows (principal exchanged at year 3)</div>
+              <table class="tbl" id="t12-table" style="font-size:13.5px"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 12</div>
+  <div class="pageno"><b>47</b> / 60</div>
+</section>
+
+<!-- ===================== 48 · UNWINDING A SWAP ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Unwinding a swap">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">Cancelling early: <span class="accent">unwinding</span> a swap</h1>
+    <p class="lead">A year in, MedStat's British contract is terminated — it no longer needs the swap. To unwind, discount the remaining cash flows at today's rates, then convert the pound side back to dollars.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="formula" style="font-size:14px;line-height:1.7">PV(£) = 73,717.95/(1.015) + 6,483,974.36/(1.015)² <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="v">£6,366,374</span><br><br>PV($) = 126,000/(1.014) + 10,126,000/(1.014)² <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="c">$9,972,577</span></div>
+          <div class="note">Two payments remain — an interest-only payment and a principal-plus-interest payment. The 2-year fixed rates are now 1.50% (£) and 1.40% ($).</div>
+        </div>
+        <div class="stack">
+          <div class="callout warn"><span class="ci">Settlement at $1.65 = £1.00</span>9,972,577 − (6,366,374 × 1.65) = <b>−$531,941</b>. MedStat must pay the dealer $531,941 to unwind — the loss comes mostly from the <b>pound's appreciation</b> (it promised to pay the now-stronger currency).</div>
+          <div class="callout"><span class="ci">If the rate had held at $1.56</span>MedStat would instead have closed out with a <b>$41,033 gain</b>. Remember: the swap was a hedge of a long-pound position, not an investment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.5</div>
+  <div class="pageno"><b>48</b> / 60</div>
+</section>
+
+<!-- ===================== 49 · TOOL 13 — SWAP UNWIND CALCULATOR ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Tool — Swap unwind calculator" data-tool="13">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Live tool 13 &nbsp;<span class="sec">/ Gain or loss to unwind</span></div>
+    <h1 class="h1">Swap-unwind <span class="accent">calculator</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 13</span> Present-value the remaining flows</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="note">MedStat's swap, one year in, with two payments left. Receive $126k &amp; $10,126k; pay £73.7k &amp; £6,484k. Move today's rates and spot to see the settlement.</div>
+            <div class="hr"></div>
+            <div class="control"><label>2-yr fixed rate · pounds <span class="val" id="t13-gval">1.50%</span></label>
+              <input type="range" id="t13-grate" min="0.2" max="4" step="0.05" value="1.5" class="violet"></div>
+            <div class="control"><label>2-yr fixed rate · dollars <span class="val" id="t13-uval">1.40%</span></label>
+              <input type="range" id="t13-urate" min="0.2" max="4" step="0.05" value="1.4"></div>
+            <div class="control"><label>Current spot ($ per £1) <span class="val" id="t13-spval">$1.6500</span></label>
+              <input type="range" id="t13-spot" min="1.3" max="2" step="0.005" value="1.65" class="violet"></div>
+          </div>
+          <div class="vizpane">
+            <div class="readgrid g2">
+              <div class="readout"><div class="rl">PV of dollars received</div><div class="rv" id="t13-pvusd">$9,972,577</div></div>
+              <div class="readout"><div class="rl">PV of pounds paid</div><div class="rv v" id="t13-pvgbp">£6,366,374</div></div>
+            </div>
+            <div class="readout" style="text-align:center;padding:18px"><div class="rl" id="t13-label">Cash to unwind — MedStat pays</div><div class="rv r" id="t13-settle" style="font-size:40px;margin-top:6px">−$531,941</div></div>
+            <div class="callout" id="t13-msg" style="margin-top:auto"><span class="ci">Reading the result</span>A stronger pound makes unwinding costly — MedStat promised to pay pounds. A weaker pound, or higher pound rates, can flip it to a gain.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 13</div>
+  <div class="pageno"><b>49</b> / 60</div>
+</section>
+
+<!-- ===================== 50 · COUNTERPARTY RISK ===================== -->
+<section class="slide" data-sec="8.5 · Interest Rate Swaps" data-title="Counterparty risk">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>8.5 · Interest Rate Swaps</div>
+    <h1 class="h1">Counterparty <span class="accent">risk</span></h1>
+    <p class="lead">The risk that the other side of a contract can't fulfil its obligations. Despite explosive growth in swaps and derivatives, default rates have stayed surprisingly low.</p>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card hl"><div class="ct">Exchange-traded vs OTC</div><p>On an exchange (CME, Philadelphia), the <b style="color:var(--cyan)">exchange itself</b> is the counterparty, backed by insurance funds. Over-the-counter contracts are direct exposures to the selling institution.</p></div>
+          <div class="callout"><span class="ci">Your debt stays yours</span>A swap doesn't transfer the original debt. If a counterparty fails, the firm holding the debt is still legally responsible — but payments cease by the <b>right of offset</b>, limiting the loss.</div>
+        </div>
+        <div class="stack">
+          <div class="card"><div class="ct">The real exposure is small</div><p>It isn't the full notional principal. It's the <b style="color:#fff">mark-to-market replacement cost</b> — the change in swap value since inception, just like an unwind.</p></div>
+          <div class="statrow"><div class="stat"><div class="num">2–3%</div><div class="lbl">of notional principal — the typical real counterparty exposure</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Section 8.5</div>
+  <div class="pageno"><b>50</b> / 60</div>
+</section>
+<!-- ===================== 51 · MINI-CASE DIVIDER ===================== -->
+<section class="slide s-divider" data-sec="Mini-Case · Replacing LIBOR" data-title="Mini-Case — Replacing LIBOR" data-divider="1">
+  <div class="wrap">
+    <div class="div-num" style="-webkit-text-stroke-color:rgba(155,108,242,.55)">★</div>
+    <div class="div-eyebrow" style="color:var(--violet-soft)">Mini-Case</div>
+    <div class="div-title">Replacing LIBOR</div>
+    <div class="div-sub">"Transitioning from LIBOR is like having to figure out how to re-lay the tracks of the global financial system." The world's most important number is being retired.</div>
+    <div class="div-list">
+      <div class="di"><b style="color:var(--violet)">›</b> Why LIBOR failed</div>
+      <div class="di"><b style="color:var(--violet)">›</b> The five replacements</div>
+      <div class="di"><b style="color:var(--violet)">›</b> A $223-trillion footprint</div>
+    </div>
+  </div>
+  <div class="pageno"><b>51</b> / 60</div>
+</section>
+
+<!-- ===================== 52 · WORLD'S MOST IMPORTANT NUMBER ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="The world's most important number">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Replacing LIBOR</div>
+    <h1 class="h1">"The world's most important <span class="accent">number</span>"</h1>
+    <p class="lead">No single interest rate is more fundamental to global markets than LIBOR. For over 50 years it has priced hundreds of thousands of contracts, derivatives, mortgages, loans, and insurance agreements. And now it's being replaced.</p>
+    <div class="body">
+      <div class="statrow" style="gap:50px;align-items:center;height:100%;justify-content:center">
+        <div class="stat"><div class="num">$350T+</div><div class="lbl">in financial contracts referencing LIBOR worldwide</div></div>
+        <div class="stat"><div class="num v">50+ yrs</div><div class="lbl">as the world's most widely used reference rate</div></div>
+        <div class="stat"><div class="num w">5 → 5</div><div class="lbl">currencies, each moving to its own new benchmark</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Mini-Case</div>
+  <div class="pageno"><b>52</b> / 60</div>
+</section>
+
+<!-- ===================== 53 · HOW LIBOR WAS MADE ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="How LIBOR was made">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Replacing LIBOR</div>
+    <h1 class="h1">How LIBOR was <span class="accent">made</span> each day</h1>
+    <p class="lead">A panel of 16 major banks was asked a single question: at what rate could you borrow funds in a reasonable market size, just before 11 a.m. London time?</p>
+    <div class="body">
+      <div class="cols-3" style="align-content:center">
+        <div class="card"><div class="ct"><span class="ix">1</span> Submit</div><p>Panel banks submit estimated borrowing rates by 11:10 a.m. London time, sent to Thomson Reuters on the BBA's behalf.</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">2</span> Trim</div><p>The lowest 25% and highest 25% of quotes are <b style="color:var(--cyan)">discarded</b>. The remaining middle 50% is averaged by maturity and currency.</p></div>
+        <div class="card"><div class="ct"><span class="ix">3</span> Publish</div><p>Rates are published ~11:30 a.m. — for all five currencies and seven maturities.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Mini-Case</div>
+  <div class="pageno"><b>53</b> / 60</div>
+</section>
+
+<!-- ===================== 54 · WHY LIBOR FAILED ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="Why LIBOR failed">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Replacing LIBOR</div>
+    <h1 class="h1">Why LIBOR <span class="accent">failed</span></h1>
+    <div class="body">
+      <div class="cols-3">
+        <div class="card"><div class="ct">Estimates, not trades</div><p>The submitted values weren't actual transactions — only <b style="color:#fff">"indications,"</b> from a small sample of banks that still carried a small credit-risk component.</p></div>
+        <div class="card"><div class="ct">Frozen in crisis</div><p>In September 2008, the interbank market showed so little trading that banks stopped seeing it as a source of overnight funds. Funding shifted to the <b style="color:#fff">repo</b> market.</p></div>
+        <div class="card" style="border-color:rgba(255,107,138,.3);background:rgba(255,107,138,.05)"><div class="ct" style="color:var(--rose-soft)">Manipulation</div><p>From 2012, scandals revealed banks — including Barclays — pushing quotes <b style="color:var(--rose)">30–40 bps</b> for personal and institutional gain.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Mini-Case</div>
+  <div class="pageno"><b>54</b> / 60</div>
+</section>
+
+<!-- ===================== 55 · CESSATION TIMELINE ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="Cessation timeline">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Replacing LIBOR</div>
+    <h1 class="h1">The path to <span class="accent">cessation</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <div class="stack">
+          <div class="card"><div class="ct">Who's steering</div><p>Globally, the <b style="color:#fff">Financial Stability Board</b>. In the U.S., the Federal Reserve and its Alternative Reference Rates Committee (ARRC). Others by their central banks — Bank of Japan, the SNB, the ECB.</p></div>
+          <div class="callout"><span class="ci">2012 turning point</span>After the scandals, LIBOR was placed under FCA regulation and its administration moved to ICE — with a new mandate: <b>reflect actual transactions.</b></div>
+        </div>
+        <div class="stack">
+          <div class="card hl"><div class="ct">The final timeline · announced March 5, 2021</div>
+            <ul class="bullets" style="margin-top:6px">
+              <li>Overnight, 1, 3, 6, 12-month USD LIBOR — end after publication on <b style="color:var(--cyan)">June 30, 2023</b>.</li>
+              <li>1-week and 2-month USD, plus all other settings — end after publication on <b style="color:var(--cyan)">December 31, 2021</b>.</li>
+            </ul>
+          </div>
+          <div class="note">The U.K. even gave the FCA power to keep a "zombie" LIBOR-like rate for the most difficult legacy contracts.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Mini-Case</div>
+  <div class="pageno"><b>55</b> / 60</div>
+</section>
+
+<!-- ===================== 56 · THE FIVE REPLACEMENTS ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="The five replacements">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Replacing LIBOR</div>
+    <h1 class="h1">Five currencies, five <span class="accent">new benchmarks</span></h1>
+    <p class="lead">Each new rate is risk-free and built on actual overnight transactions — a major departure from the LIBOR survey. But each is calculated differently.</p>
+    <div class="body">
+      <table class="tbl" style="font-size:16px">
+        <thead><tr><th>Currency</th><th>New rate</th><th>Full name</th><th>Secured?</th><th>Administrator</th></tr></thead>
+        <tbody>
+          <tr class="em"><td>U.S. dollar</td><td><b style="color:var(--cyan)">SOFR</b></td><td>Secured Overnight Financing Rate</td><td>Secured</td><td>Federal Reserve Bank of New York</td></tr>
+          <tr><td>British pound</td><td><b style="color:#fff">SONIA</b></td><td>Sterling Overnight Index Average</td><td>Unsecured</td><td>Bank of England</td></tr>
+          <tr><td>Japanese yen</td><td><b style="color:#fff">TONA</b></td><td>Tokyo Overnight Average Rate</td><td>Unsecured</td><td>Bank of Japan</td></tr>
+          <tr><td>Euro</td><td><b style="color:#fff">€STR</b></td><td>Euro Short-Term Rate</td><td>Unsecured</td><td>European Central Bank</td></tr>
+          <tr><td>Swiss franc</td><td><b style="color:#fff">SARON</b></td><td>Swiss Average Rate Overnight</td><td>Secured</td><td>SIX Swiss Exchange</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit A</div>
+  <div class="pageno"><b>56</b> / 60</div>
+</section>
+
+<!-- ===================== 57 · TOOL 14 — SOFR vs LIBOR ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="Tool — SOFR vs LIBOR" data-tool="14">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Live tool 14 &nbsp;<span class="sec">/ SOFR vs LIBOR</span></div>
+    <h1 class="h1">SOFR vs LIBOR, <span class="accent">side by side</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 14</span> Tracking — and the averaging effect</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control"><label>Compare</label>
+              <div class="seg" id="t14-view" style="flex-direction:column;align-items:stretch">
+                <button data-v="on" class="on">Overnight SOFR vs overnight LIBOR</button>
+                <button data-v="term">90-day SOFR avg vs 3-month LIBOR</button>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="callout" id="t14-msg"><span class="ci">What to notice</span>SOFR and overnight USD LIBOR track <b>extremely closely</b> — with rare exceptions, like the September 2019 spike when SOFR jumped from 2.43% to 5.25% in a day.</div>
+            <div class="readout"><div class="rl">Why SOFR is "better"</div><div class="rs" style="margin-top:3px;font-size:12.5px;color:var(--indigo-100)">Actual transactions, not surveys · secured by Treasuries (risk-free) · the single largest overnight market, with thousands of participants.</div></div>
+          </div>
+          <div class="vizpane">
+            <div class="chartwrap"><span class="illus">Illustrative · shape after FRED</span><svg id="t14-chart" viewBox="0 0 720 400" preserveAspectRatio="none"></svg></div>
+            <div class="legend" id="t14-legend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Live tool 14</div>
+  <div class="pageno"><b>57</b> / 60</div>
+</section>
+
+<!-- ===================== 58 · THREE CHALLENGES ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="Three challenges">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Replacing LIBOR</div>
+    <h1 class="h1">Three challenges that make this <span class="accent">hard</span></h1>
+    <div class="body">
+      <div class="cols-3" style="align-content:center">
+        <div class="card"><div class="ct">Fallback language <span class="tg">legal</span></div><p>What rate applies when LIBOR stops? Old contracts often said "use the last quoted rate" — useless if LIBOR is gone for years. Authorities had to rewrite the language.</p></div>
+        <div class="card hl"><div class="ct">Spread adjustment <span class="tg">transition</span></div><p>SOFR runs <b style="color:var(--cyan)">lower</b> than LIBOR. To keep the switch fair, ARRC set a spread based on a 2-week average of the LIBOR–SOFR gap, with a one-year transition.</p></div>
+        <div class="card" style="border-color:rgba(155,108,242,.3)"><div class="ct" style="color:var(--violet-soft)">Term challenge <span class="tg v">complex</span></div><p>The new rates are <b style="color:var(--violet-soft)">overnight</b>; LIBOR was forward-looking. Loans need a 3-month rate — so SOFR must be averaged, "in advance" or "in arrears."</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Mini-Case</div>
+  <div class="pageno"><b>58</b> / 60</div>
+</section>
+
+<!-- ===================== 59 · TOOL 15 — ASSET FOOTPRINT ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="Tool — LIBOR asset footprint" data-tool="15">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Live tool 15 &nbsp;<span class="sec">/ The $223-trillion footprint</span></div>
+    <h1 class="h1">The USD LIBOR <span class="accent">footprint</span></h1>
+    <div class="body">
+      <div class="tool">
+        <div class="tool-head">
+          <div class="tool-title"><span class="tnum">TOOL 15</span> What's exposed, and what runs off</div>
+          <span class="badge-live"><span class="pulse"></span>Live tool</span>
+        </div>
+        <div class="tool-body tool-split">
+          <div class="controls">
+            <div class="control"><label>Show snapshot</label>
+              <div class="seg" id="t15-when" style="flex-direction:column;align-items:stretch">
+                <button data-w="now" class="on">March 2021</button>
+                <button data-w="after">After June 2023</button>
+                <button data-w="both">Compare both</button>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="readgrid g2">
+              <div class="readout"><div class="rl">Total · Mar 2021</div><div class="rv w">$222.9T</div></div>
+              <div class="readout"><div class="rl">Total · post-2023</div><div class="rv v">$73.1T</div></div>
+            </div>
+            <div class="callout"><span class="ci">The good news</span>Most instruments are short-term: <b>$150T</b> retires between 2021 and 2023. The bulk that lingers is OTC derivatives — mostly long-dated interest rate swaps.</div>
+          </div>
+          <div class="vizpane">
+            <div class="barset" id="t15-bars" style="flex:1;justify-content:center"></div>
+            <div class="legend" id="t15-legend" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Exhibit D · Live tool 15</div>
+  <div class="pageno"><b>59</b> / 60</div>
+</section>
+
+<!-- ===================== 60 · MINI-CASE QUESTIONS ===================== -->
+<section class="slide" data-sec="Mini-Case · Replacing LIBOR" data-title="Discussion questions">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Mini-Case · Discussion</div>
+    <h1 class="h1">Questions for <span class="accent">class</span></h1>
+    <div class="body">
+      <div class="cols-3" style="align-content:center">
+        <div class="card hl"><div class="ct"><span class="ix">Q1</span></div><p style="font-size:17px;line-height:1.5;color:#fff">Has LIBOR served successfully as a benchmark interest rate?</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">Q2</span></div><p style="font-size:17px;line-height:1.5;color:#fff">Why is LIBOR being replaced — and do its weaknesses justify it?</p></div>
+        <div class="card hl"><div class="ct"><span class="ix">Q3</span></div><p style="font-size:17px;line-height:1.5;color:#fff">Will the replacements really serve the same purposes LIBOR has for 50 years?</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Mini-Case</div>
+  <div class="pageno"><b>60</b> / 60</div>
+</section>
+<!-- ===================== 61 · SUMMARY ===================== -->
+<section class="slide" data-sec="Wrap-Up" data-title="Summary points">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Chapter 8 · Wrap-up</div>
+    <h1 class="h1">Summary <span class="accent">points</span></h1>
+    <div class="body">
+      <div class="cols-5050">
+        <ul class="bullets" style="justify-content:center">
+          <li>The single largest interest rate risk of the non-financial firm is <b>debt service</b> — across maturities, fixed/floating structures, and currencies.</li>
+          <li>Rising rate volatility plus more short-term and variable-rate debt has pushed firms to <b>actively manage</b> interest rate risk.</li>
+          <li>The primary sources are short-term borrowing, short-term investing, and long-term debt service.</li>
+        </ul>
+        <ul class="bullets violet" style="justify-content:center">
+          <li>The toolkit mirrors currency risk management: <b>refinancing, FRAs, futures, and swaps</b>.</li>
+          <li>Swap markets give firms with limited access to specific currencies and rate structures <b>cheap access</b> — and better risk management.</li>
+          <li>A <b>cross-currency interest rate swap</b> alters both the currency of denomination and the fixed-to-floating structure at once.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Wrap-up</div>
+  <div class="pageno"><b>61</b> / 60</div>
+</section>
+
+<!-- ===================== 62 · GLOSSARY ===================== -->
+<section class="slide" data-sec="Wrap-Up" data-title="Key terms">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Chapter 8 · Glossary</div>
+    <h1 class="h1">Key terms in one <span class="accent">place</span></h1>
+    <div class="body">
+      <div class="kvgrid">
+        <div class="kv"><div class="term">Reference rate</div><div class="def">The rate used in a standardized quotation, loan agreement, or derivative valuation.</div></div>
+        <div class="kv"><div class="term">Credit spread / risk premium</div><div class="def">Added interest charged to compensate the lender for a borrower's credit risk.</div></div>
+        <div class="kv"><div class="term">All-in cost (AIC)</div><div class="def">Total cost — interest plus fees — found as the IRR of all loan cash flows.</div></div>
+        <div class="kv"><div class="term">Basis point</div><div class="def">One one-hundredth of one percent; the unit for rate spreads and moves.</div></div>
+        <div class="kv"><div class="term">Repricing risk</div><div class="def">Risk that a contract's interest rate is reset to current market at a reset date.</div></div>
+        <div class="kv"><div class="term">Credit (roll-over) risk</div><div class="def">Risk that a borrower's creditworthiness is reclassified when renewing a credit.</div></div>
+        <div class="kv"><div class="term">Notional principal</div><div class="def">The contract size, in currency value, that interest cash flows are applied to.</div></div>
+        <div class="kv"><div class="term">Plain-vanilla swap</div><div class="def">Exchange of fixed for floating interest payments, all in the same currency.</div></div>
+        <div class="kv"><div class="term">Cross-currency swap</div><div class="def">Exchange of debt-service cash flows in two different currencies.</div></div>
+        <div class="kv"><div class="term">Forward rate agreement</div><div class="def">Interbank, cash-settled contract to lock an interest rate for a future term.</div></div>
+        <div class="kv"><div class="term">Sovereign spread</div><div class="def">Credit spread a government pays on foreign-currency debt over the U.S. Treasury.</div></div>
+        <div class="kv"><div class="term">Counterparty risk</div><div class="def">Exposure that the other side of a contract can't fulfil its obligations.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sectiontag">Glossary</div>
+  <div class="pageno"><b>62</b> / 60</div>
+</section>
+
+<!-- ===================== 63 · CLOSING ===================== -->
+<section class="slide s-title" data-sec="Wrap-Up" data-title="The end">
+  <div class="wrap">
+    <div class="title-kick">International Finance · FIRE 473 · Chapter 8</div>
+    <div class="title-main" style="font-size:74px">From a day count<span class="l2">to a swap.</span></div>
+    <div class="title-sub">You've walked the full chapter — how rates are quoted, what credit quality costs, and the futures, FRAs, and swaps that let a multinational re-route its cash flows on demand. The 15 tools are yours to replay any time.</div>
+    <div class="title-meta">
+      <div class="mi"><span class="k">Covered</span><span class="v">8.1 – 8.5 + the LIBOR mini-case</span></div>
+      <div class="mi"><span class="k">Built with</span><span class="v">15 live, no-code tools</span></div>
+      <div class="mi"><span class="k">Navigate</span><span class="v">Press M for the full menu</span></div>
+    </div>
+    <div class="title-quote">
+      <div class="q">"Transitioning from LIBOR is like having to re-lay the tracks of the global financial system."</div>
+      <div class="a">— Timothy Bowler, ICE Benchmark Administration</div>
+    </div>
+  </div>
+  <div class="pageno"><b>63</b> / 60</div>
+</section>
+
+    </div><!-- /#deck -->
+  </div><!-- /#artboard -->
+</div><!-- /#stage -->
+
+<!-- ===================== NAV BAR ===================== -->
+<div id="nav">
+  <button class="navbtn" id="prev">‹ Prev</button>
+  <button class="navbtn" id="next">Next ›</button>
+  <span id="counter"><b>1</b> / 63</span>
+  <span id="secnow">Opening</span>
+  <div id="progwrap"><div id="progfill"></div></div>
+  <button class="navbtn" id="menubtn">☰ Menu</button>
+</div>
+<div id="hint"></div>
+
+<!-- ===================== MENU OVERLAY ===================== -->
+<div id="menu">
+  <button id="menuclose">✕ Close (Esc)</button>
+  <h2>Chapter 8 — Interest Rate Risk &amp; Swaps</h2>
+  <div class="msub">JUMP TO ANY SLIDE · ◆ = LIVE TOOL</div>
+  <div class="menugrid" id="menugrid"></div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=function(id){return document.getElementById(id);};
+const ce=function(t,c){var e=document.createElement(t); if(c)e.className=c; return e;};
+
+/* ============ FORMAT HELPERS ============ */
+function commas(x,dp){dp=dp==null?0:dp;return x.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});}
+function money(x,dp){var n=x<0;x=Math.abs(x);return (n?'−$':'$')+commas(x,dp);}
+function gbp(x,dp){var n=x<0;x=Math.abs(x);return (n?'−£':'£')+commas(x,dp);}
+function pct(x,dp){dp=dp==null?2:dp;return x.toFixed(dp)+'%';}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function setRangeFill(el){var min=+el.min,max=+el.max,v=+el.value;var p=(v-min)/(max-min)*100;el.style.setProperty('--p',p+'%');}
+/* NPV / IRR */
+function npv(r,cf){var s=0;for(var t=0;t<cf.length;t++){s+=cf[t]/Math.pow(1+r,t);}return s;}
+function irr(cf){var f=function(r){return npv(r,cf);};var lo=-0.9,hi=5,flo=f(lo),fhi=f(hi);if(flo*fhi>0)return NaN;for(var i=0;i<200;i++){var mid=(lo+hi)/2,fm=f(mid);if(Math.abs(fm)<1e-9||(hi-lo)<1e-12)return mid;if(flo*fm<0){hi=mid;fhi=fm;}else{lo=mid;flo=fm;}}return (lo+hi)/2;}
+
+/* ============ SVG LINE CHART (fixed viewBox 720x400, preserveAspectRatio=none) ============ */
+function lineChart(svg,o){
+  var W=720,H=(o.H||400),L=46,R=72,T=14,B=34;
+  var xmin=o.xmin,xmax=o.xmax,ymin=o.ymin,ymax=o.ymax;
+  function px(x){return L+(x-xmin)/(xmax-xmin)*(W-L-R);}
+  function py(y){return H-B-(y-ymin)/(ymax-ymin)*(H-T-B);}
+  var s='';
+  (o.bands||[]).forEach(function(bd){
+    s+='<rect x="'+px(bd.x0)+'" y="'+T+'" width="'+(px(bd.x1)-px(bd.x0))+'" height="'+(H-T-B)+'" fill="'+bd.color+'"/>';
+    if(bd.label)s+='<text x="'+((px(bd.x0)+px(bd.x1))/2)+'" y="'+(T+12)+'" text-anchor="middle" class="axislabel" fill="rgba(255,255,255,.4)">'+bd.label+'</text>';
+  });
+  (o.yticks||[]).forEach(function(t){var y=py(t.v);s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" class="gridline"/>';s+='<text x="'+(L-7)+'" y="'+(y+3)+'" text-anchor="end" class="axislabel">'+t.label+'</text>';});
+  (o.xticks||[]).forEach(function(t){var x=px(t.v);s+='<text x="'+x+'" y="'+(H-B+15)+'" text-anchor="middle" class="axislabel">'+t.label+'</text>';});
+  s+='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" class="axisline"/>';
+  s+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" class="axisline"/>';
+  if(o.ytitle)s+='<text x="'+(L-30)+'" y="'+((T+H-B)/2)+'" transform="rotate(-90 '+(L-30)+' '+((T+H-B)/2)+')" text-anchor="middle" class="axistitle">'+o.ytitle+'</text>';
+  o.series.forEach(function(ser){
+    if(ser.hidden)return;
+    var d='';ser.pts.forEach(function(p,i){d+=(i?'L':'M')+px(p[0]).toFixed(1)+' '+py(p[1]).toFixed(1)+' ';});
+    s+='<path d="'+d+'" fill="none" stroke="'+ser.color+'" stroke-width="'+(ser.width||2.4)+'" '+(ser.dash?'stroke-dasharray="'+ser.dash+'"':'')+' stroke-linejoin="round" stroke-linecap="round"/>';
+    var last=ser.pts[ser.pts.length-1];
+    if(ser.label)s+='<text x="'+(px(last[0])+6)+'" y="'+(py(last[1])+3)+'" class="serieslabel" fill="'+ser.color+'">'+ser.label+'</text>';
+  });
+  svg.innerHTML=s;
+}
+
+/* ============ NAVIGATION FRAMEWORK ============ */
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var TOTAL=slides.length;
+var cur=0;
+/* rewrite all page numbers + counter total */
+slides.forEach(function(sl,i){
+  var pn=sl.querySelector('.pageno');
+  if(pn)pn.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> / '+TOTAL;
+});
+$('counter').innerHTML='<b>1</b> / '+TOTAL;
+
+function go(i){
+  i=clamp(i,0,TOTAL-1);
+  if(i===cur && slides[cur].classList.contains('is-active'))return;
+  slides[cur].classList.remove('is-active');
+  cur=i;
+  slides[cur].classList.add('is-active');
+  $('counter').innerHTML='<b>'+(i+1)+'</b> / '+TOTAL;
+  $('progfill').style.width=((i)/(TOTAL-1)*100)+'%';
+  $('secnow').textContent=slides[cur].getAttribute('data-sec')||'';
+  $('prev').disabled=(i===0);
+  $('next').disabled=(i===TOTAL-1);
+}
+$('prev').onclick=function(){go(cur-1);};
+$('next').onclick=function(){go(cur+1);};
+$('progwrap').onclick=function(e){var r=this.getBoundingClientRect();var f=(e.clientX-r.left)/r.width;go(Math.round(f*(TOTAL-1)));};
+document.addEventListener('keydown',function(e){
+  if($('menu').classList.contains('open')){if(e.key==='Escape')closeMenu();return;}
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(e.key==='Home'){go(0);}
+  else if(e.key==='End'){go(TOTAL-1);}
+  else if(e.key==='m'||e.key==='M'){openMenu();}
+});
+
+/* ============ MENU ============ */
+function buildMenu(){
+  var grid=$('menugrid');var html='';var lastSec=null;
+  slides.forEach(function(sl,i){
+    var sec=sl.getAttribute('data-sec')||'';
+    if(sec!==lastSec){html+='<div class="menu-sec">'+sec+'</div>';lastSec=sec;}
+    var title=sl.getAttribute('data-title')||('Slide '+(i+1));
+    var isTool=sl.hasAttribute('data-tool');
+    html+='<button class="menu-item'+(isTool?' tool':'')+'" data-go="'+i+'"><span class="mn">'+String(i+1).padStart(2,'0')+'</span><span class="mt2">'+title+'</span></button>';
+  });
+  grid.innerHTML=html;
+  [].slice.call(grid.querySelectorAll('[data-go]')).forEach(function(b){b.onclick=function(){go(+b.getAttribute('data-go'));closeMenu();};});
+}
+function openMenu(){$('menu').classList.add('open');}
+function closeMenu(){$('menu').classList.remove('open');}
+$('menubtn').onclick=openMenu;$('menuclose').onclick=closeMenu;
+$('menu').addEventListener('click',function(e){if(e.target===$('menu'))closeMenu();});
+buildMenu();
+
+/* ============ SCALING ============ */
+function fit(){
+  var navH=54;
+  var s=Math.min(window.innerWidth/1320,(window.innerHeight-navH)/742);
+  var ab=$('artboard');
+  ab.style.transform='translate(-50%,-50%) scale('+s+')';
+  ab.style.top=((window.innerHeight-navH)/2)+'px';
+}
+window.addEventListener('resize',fit);fit();
+
+/* ============ HINT TOAST ============ */
+var hintShown=false;
+function hint(html,ms){var h=$('hint');h.innerHTML=html;h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(function(){h.classList.remove('show');},ms||3800);}
+setTimeout(function(){hint('Use <span class="kbd">←</span> <span class="kbd">→</span> to navigate · press <span class="kbd">M</span> for the menu · slides marked <b>◆</b> have live tools',5200);},700);
+
+/* range fill init for all sliders */
+[].slice.call(document.querySelectorAll('input[type=range]')).forEach(function(r){setRangeFill(r);r.addEventListener('input',function(){setRangeFill(r);});});
+
+/* ============ SLIDE 4 · ROADMAP VIZ ============ */
+(function(){
+  var wrap=$('roadmapviz');if(!wrap)return;
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 1190 360');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  var stages=[
+    {n:'8.1',t:'Foundations',d:'Day counts · LIBOR',c:'var(--cyan)'},
+    {n:'8.2',t:'Cost of Debt',d:'Ratings · spreads',c:'var(--cyan)'},
+    {n:'8.3',t:'Interest Rate Risk',d:'Strategies · AIC',c:'var(--cyan)'},
+    {n:'8.4',t:'Futures & FRAs',d:'Lock a future rate',c:'var(--violet)'},
+    {n:'8.5',t:'Swaps',d:'Re-route cash flows',c:'var(--violet)'}
+  ];
+  var bw=205,gap=27,x0=12,y=70,bh=128;var s='';
+  stages.forEach(function(st,i){
+    var x=x0+i*(bw+gap);
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="16" fill="rgba(13,9,34,.55)" stroke="'+st.c+'" stroke-width="1.5"/>';
+    s+='<text x="'+(x+20)+'" y="'+(y+38)+'" font-family="IBM Plex Mono,monospace" font-size="22" font-weight="600" fill="'+st.c+'">'+st.n+'</text>';
+    s+='<text x="'+(x+20)+'" y="'+(y+74)+'" font-family="Space Grotesk,sans-serif" font-size="21" font-weight="600" fill="#fff">'+st.t+'</text>';
+    s+='<text x="'+(x+20)+'" y="'+(y+102)+'" font-family="IBM Plex Mono,monospace" font-size="13" fill="#ADA3EC">'+st.d+'</text>';
+    if(i<stages.length-1){var ax=x+bw,axe=x+bw+gap;s+='<line x1="'+(ax+4)+'" y1="'+(y+bh/2)+'" x2="'+(axe-4)+'" y2="'+(y+bh/2)+'" stroke="'+st.c+'" stroke-width="2"/>';s+='<path d="M'+(axe-9)+' '+(y+bh/2-5)+' L'+(axe-2)+' '+(y+bh/2)+' L'+(axe-9)+' '+(y+bh/2+5)+'" fill="'+st.c+'"/>';}
+  });
+  /* mini-case below */
+  var my=y+bh+44;
+  s+='<rect x="'+x0+'" y="'+my+'" width="'+(bw*5+gap*4)+'" height="66" rx="14" fill="rgba(155,108,242,.08)" stroke="rgba(155,108,242,.4)" stroke-width="1.5"/>';
+  s+='<text x="'+(x0+24)+'" y="'+(my+41)+'" font-family="Space Grotesk,sans-serif" font-size="19" font-weight="600" fill="#C4A6FB">★  Mini-Case · Replacing LIBOR</text>';
+  s+='<text x="'+(x0+bw*5+gap*4-24)+'" y="'+(my+41)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="14" fill="#ADA3EC">re-laying the tracks of a $350-trillion system</text>';
+  svg.innerHTML=s;wrap.appendChild(svg);
+})();
+
+/* ============ SLIDE 14 · RATING LADDER ============ */
+(function(){
+  var wrap=$('rating-ladder');if(!wrap)return;
+  var ig=[{t:'Prime',m:'Aaa',s:'AAA',sp:'0.18%'},{t:'High grade',m:'Aa',s:'AA',sp:'0.50%'},{t:'Upper med',m:'A',s:'A',sp:'0.61%'},{t:'Lower med',m:'Baa',s:'BBB',sp:'1.07%'}];
+  var spec=[{t:'Speculative',m:'Ba',s:'BB',sp:'2.95%'},{t:'Highly spec',m:'B',s:'B',sp:'5.27%'},{t:'Substantial',m:'Caa',s:'CCC',sp:'6.82%'},{t:'Default',m:'C',s:'D',sp:'—'}];
+  var html='<div style="display:flex;gap:0;height:100%;align-items:stretch">';
+  html+='<div style="flex:1;display:flex;flex-direction:column"><div style="font-family:IBM Plex Mono,monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px">Investment grade · Baa3 / BBB- and above</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1">';
+  ig.forEach(function(r){html+='<div class="card" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between"><div><div style="font-family:Space Grotesk;font-weight:600;font-size:18px;color:#fff">'+r.s+'</div><div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--indigo-300);margin-top:2px">Moody\'s '+r.m+'</div><div style="font-size:12px;color:var(--indigo-300);margin-top:6px">'+r.t+'</div></div><div style="font-family:IBM Plex Mono,monospace;font-size:14px;color:var(--cyan);margin-top:10px">+'+r.sp+'</div></div>';});
+  html+='</div></div>';
+  html+='<div style="width:2px;background:linear-gradient(180deg,var(--cyan),var(--rose));margin:30px 18px 0;position:relative"><div style="position:absolute;top:-10px;left:-46px;font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--indigo-300);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.1em">THE LINE</div></div>';
+  html+='<div style="flex:1;display:flex;flex-direction:column"><div style="font-family:IBM Plex Mono,monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin-bottom:12px">Speculative grade · Ba1 / BB+ and below</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1">';
+  spec.forEach(function(r){html+='<div class="card" style="padding:14px;border-color:rgba(255,107,138,.25);display:flex;flex-direction:column;justify-content:space-between"><div><div style="font-family:Space Grotesk;font-weight:600;font-size:18px;color:#fff">'+r.s+'</div><div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--indigo-300);margin-top:2px">Moody\'s '+r.m+'</div><div style="font-size:12px;color:var(--indigo-300);margin-top:6px">'+r.t+'</div></div><div style="font-family:IBM Plex Mono,monospace;font-size:14px;color:var(--rose);margin-top:10px">'+(r.sp==='—'?'default':'+'+r.sp)+'</div></div>';});
+  html+='</div></div></div>';
+  wrap.innerHTML=html;
+})();
+
+/* ============ TOOL 1 · DAY-COUNT CALCULATOR ============ */
+(function(){
+  var P=$('t1-principal'),R=$('t1-rate'),D=$('t1-days');if(!P)return;
+  function calc(){
+    var p=+P.value,r=+R.value/100,d=+D.value;
+    var intl=r*p*d/360, brit=r*p*d/365, swiss=r*p*30/360;
+    $('t1-pval').textContent=money(p);
+    $('t1-rval').textContent=pct(+R.value,3);
+    $('t1-dval').textContent=d+' day'+(d===1?'':'s');
+    $('t1-intl').textContent=money(intl,2);
+    $('t1-brit').textContent=money(brit,2);
+    $('t1-swiss').textContent=money(swiss,2);
+    var spread=swiss-intl;
+    $('t1-spread').textContent=money(spread,2);
+    var mx=Math.max(intl,brit,swiss);
+    var bars=[['International',intl,''],['British',brit,''],['Swiss · 30/360',swiss,'v']];
+    var h='';bars.forEach(function(b){h+='<div class="barrow"><div class="bl">'+b[0]+'</div><div class="bartrack"><div class="barfill '+b[2]+'" style="width:'+(b[1]/mx*100)+'%"></div></div><div class="bv">'+money(b[1],0)+'</div></div>';});
+    $('t1-bars').innerHTML=h;
+  }
+  [P,R,D].forEach(function(e){e.addEventListener('input',calc);});
+  $('t1-reset').onclick=function(){P.value=10000000;R.value=5.5;D.value=28;setRangeFill(P);setRangeFill(R);setRangeFill(D);calc();};
+  calc();
+})();
+
+/* ============ TOOL 2 · LIBOR MATRIX ============ */
+(function(){
+  var grid=$('t2-matrix');if(!grid)return;
+  var mats=['O/N','1W','1M','2M','3M','6M','12M'];
+  var curs=[
+    {k:'USD',n:'US dollar',r:[5.10,5.15,5.22,5.27,5.31,5.45,5.70]},
+    {k:'EUR',n:'Euro',r:[3.40,3.45,3.55,3.62,3.70,3.85,4.05]},
+    {k:'GBP',n:'British pound',r:[4.90,4.95,5.05,5.12,5.20,5.40,5.65]},
+    {k:'JPY',n:'Japanese yen',r:[0.05,0.06,0.08,0.10,0.12,0.18,0.30]},
+    {k:'CHF',n:'Swiss franc',r:[1.40,1.45,1.52,1.58,1.65,1.80,2.05]}
+  ];
+  var lo=0.05,hi=5.70;
+  function shade(v){var t=clamp((v-lo)/(hi-lo),0,1);
+    var c1=[14,155,184],c2=[33,212,239],c3=[86,230,255];
+    var c=t<0.5?c1.map(function(a,i){return Math.round(lerp(a,c2[i],t*2));}):c2.map(function(a,i){return Math.round(lerp(a,c3[i],(t-0.5)*2));});
+    var al=0.18+t*0.34;return 'rgba('+c[0]+','+c[1]+','+c[2]+','+al+')';}
+  var html='<div class="mhead"></div>';
+  mats.forEach(function(m){html+='<div class="mhead">'+m+'</div>';});
+  curs.forEach(function(cu){
+    html+='<div class="mrowlbl">'+cu.k+'</div>';
+    cu.r.forEach(function(v,mi){
+      var sel=(cu.k==='USD'&&mi===4)?' sel':'';
+      html+='<div class="mcell'+sel+'" data-c="'+cu.n+'" data-m="'+mats[mi]+'" data-v="'+v+'" data-i="'+(cu.k==='USD'&&mi===4?1:0)+'" style="background:'+shade(v)+'"><div class="mr">'+v.toFixed(2)+'</div></div>';
+    });
+  });
+  grid.innerHTML=html;
+  function sel(cell){
+    [].slice.call(grid.querySelectorAll('.mcell')).forEach(function(c){c.classList.remove('sel');});
+    cell.classList.add('sel');
+    var v=cell.getAttribute('data-v'),c=cell.getAttribute('data-c'),m=cell.getAttribute('data-m');
+    $('t2-rate').textContent=(+v).toFixed(2)+'%';
+    $('t2-desc').textContent=m+' '+c+' LIBOR';
+    if(cell.getAttribute('data-i')==='1'){$('t2-use').textContent='Business loans of every kind and a huge range of financial derivatives. The 3-month USD rate is the single most-used benchmark.';}
+    else{$('t2-use').textContent='Loan agreements and derivatives priced off '+m+' '+c+'. Longer maturities let borrowers lock a known rate for that whole period in advance.';}
+  }
+  [].slice.call(grid.querySelectorAll('.mcell')).forEach(function(c){c.onclick=function(){sel(c);};});
+})();
+
+/* ============ TOOL 3 · LIBOR HISTORY CHART ============ */
+(function(){
+  var svg=$('t3-chart');if(!svg)return;
+  /* illustrative monthly-ish series, x = year index 1986..2021 */
+  var years=[1986,1989,1992,1995,1998,2001,2004,2007,2009,2012,2015,2018,2020,2021];
+  var data={
+    usd:{c:'#21D4EF',n:'USD',v:[7.5,9.8,3.8,6.0,5.5,3.8,1.4,5.3,0.6,0.5,0.3,2.6,0.4,0.15]},
+    gbp:{c:'#FF6B8A',n:'GBP',v:[11.0,13.5,9.5,6.7,7.4,5.0,4.6,5.9,1.2,1.0,0.6,0.7,0.3,0.1]},
+    eur:{c:'#9B6CF2',n:'EUR',v:[null,null,null,null,3.8,4.3,2.1,4.3,1.2,0.6,0.0,-0.3,-0.4,-0.5]},
+    jpy:{c:'#34E2B0',n:'JPY',v:[null,4.9,4.0,1.2,0.7,0.2,0.05,0.7,0.5,0.3,0.1,-0.05,-0.05,-0.07]},
+    chf:{c:'#FFC24B',n:'CHF',v:[4.0,6.0,7.0,2.0,1.6,3.2,0.6,2.6,0.3,0.1,-0.75,-0.7,-0.7,-0.75]}
+  };
+  var seg=$('t3-cur');
+  var bands=[
+    {x0:1990.5,x1:1992,color:'rgba(255,107,138,.07)',label:'1991'},
+    {x0:2001,x1:2002,color:'rgba(255,107,138,.07)',label:'2001'},
+    {x0:2008,x1:2010,color:'rgba(255,107,138,.07)',label:'2008'},
+    {x0:2020,x1:2020.6,color:'rgba(255,107,138,.07)',label:''}
+  ];
+  function render(){
+    var on={};[].slice.call(seg.querySelectorAll('button')).forEach(function(b){on[b.getAttribute('data-c')]=b.classList.contains('on');});
+    var series=[];var leg='';
+    Object.keys(data).forEach(function(k){
+      var d=data[k];if(!on[k])return;
+      var pts=[];years.forEach(function(y,i){if(d.v[i]!=null)pts.push([y,d.v[i]]);});
+      series.push({pts:pts,color:d.c,label:d.n,width:2.3});
+      leg+='<div class="li"><span class="sw" style="background:'+d.c+'"></span>'+d.n+'</div>';
+    });
+    lineChart(svg,{xmin:1986,xmax:2022,ymin:-1.5,ymax:14,bands:bands,
+      yticks:[{v:0,label:'0'},{v:4,label:'4'},{v:8,label:'8'},{v:12,label:'12%'}],
+      xticks:[{v:1990,label:'1990'},{v:2000,label:'2000'},{v:2010,label:'2010'},{v:2020,label:'2020'}],
+      ytitle:'% per annum',series:series});
+    $('t3-legend').innerHTML=leg;
+  }
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){b.classList.toggle('on');render();};});
+  render();
+})();
+/* ============ TOOL 4 · COST-OF-DEBT BUILDER ============ */
+(function(){
+  var RT=$('t4-rating'),TR=$('t4-treas');if(!RT)return;
+  var R=[
+    {n:'AAA',sp:0.18,g:'Investment grade · prime quality'},
+    {n:'AA',sp:0.50,g:'Investment grade · high grade'},
+    {n:'A',sp:0.61,g:'Investment grade · reliable repayment'},
+    {n:'BBB',sp:1.07,g:'Investment grade · lower medium'},
+    {n:'BB',sp:2.95,g:'Speculative grade · riskier borrower'},
+    {n:'B',sp:5.27,g:'Speculative grade · highly speculative'},
+    {n:'CCC',sp:6.82,g:'Speculative grade · substantial risk'}
+  ];
+  function calc(){
+    var i=+RT.value,t=+TR.value,r=R[i];var total=t+r.sp;var ig=i<=3;
+    $('t4-rlabel').textContent=r.n;
+    $('t4-grade').textContent=r.g;
+    $('t4-grade').style.color=ig?'var(--cyan)':'var(--rose)';
+    $('t4-tval').textContent=pct(t,2);
+    $('t4-base').textContent=pct(t,2);
+    $('t4-spread').textContent=pct(r.sp,2);
+    $('t4-total').textContent=pct(total,2);
+    var mx=Math.max(total, t+6.82);
+    var bars=[['Treasury base',t,'v'],['+ Credit spread',r.sp,''],['= Cost of debt',total,'']];
+    var h='';bars.forEach(function(b){h+='<div class="barrow"><div class="bl">'+b[0]+'</div><div class="bartrack"><div class="barfill '+b[2]+'" style="width:'+(b[1]/mx*100)+'%"></div></div><div class="bv">'+pct(b[1],2)+'</div></div>';});
+    $('t4-bar').innerHTML=h;
+    var msg=$('t4-msg');
+    if(ig){msg.className='callout';msg.innerHTML='<span class="ci">Investment grade</span>'+r.n+' borrowers pay only <b>'+pct(r.sp,2)+'</b> over Treasuries — a minor premium. Credit spreads stay small all across investment grade.';}
+    else{msg.className='callout warn';msg.innerHTML='<span class="ci">Speculative grade</span>'+r.n+' borrowers pay a hefty <b>'+pct(r.sp,2)+'</b> over Treasuries. Below BBB, the market charges sharply more for credit risk.';}
+  }
+  RT.addEventListener('input',calc);TR.addEventListener('input',calc);calc();
+})();
+
+/* ============ TOOL 5 · CREDIT SPREAD YIELD CURVES ============ */
+(function(){
+  var svg=$('t5-chart');if(!svg)return;
+  var Y={
+    Treasuries:{c:'#FFFFFF',v:[0.30,0.65,1.05,1.40,1.74,1.95,2.12,2.26,2.38,2.48]},
+    AAA:{c:'#56E6FF',v:[0.42,0.80,1.22,1.58,1.92,2.16,2.36,2.52,2.66,2.78]},
+    AA:{c:'#21D4EF',v:[0.62,1.05,1.50,1.88,2.24,2.50,2.72,2.90,3.06,3.20]},
+    A:{c:'#5FB8F0',v:[0.70,1.15,1.62,2.00,2.35,2.62,2.85,3.04,3.22,3.38]},
+    BBB:{c:'#9B6CF2',v:[1.00,1.55,2.10,2.50,2.81,3.10,3.36,3.58,3.80,4.00]},
+    BB:{c:'#C4A6FB',v:[2.40,3.20,3.95,4.40,4.69,5.05,5.40,5.70,5.98,6.25]},
+    B:{c:'#FFA8BC',v:[4.20,5.20,6.00,6.60,7.01,7.45,7.85,8.20,8.55,8.85]},
+    CCC:{c:'#FF6B8A',v:[5.60,6.70,7.60,8.20,8.56,9.10,9.55,9.95,10.35,10.70]}
+  };
+  var order=['CCC','B','BB','BBB','A','AA','AAA','Treasuries'];
+  var seg=$('t5-rating'),MAT=$('t5-mat');
+  var sel='A';
+  function render(){
+    var m=+MAT.value;
+    $('t5-mlabel').textContent=m+' year'+(m===1?'':'s');
+    var series=[];
+    order.forEach(function(k){
+      var d=Y[k];var pts=d.v.map(function(v,i){return [i+1,v];});
+      var hot=(k===sel||k==='Treasuries');
+      series.push({pts:pts,color:hot?d.c:d.c,width:hot?2.8:1.3,label:hot?k:'',hidden:false});
+    });
+    /* dim non-selected by drawing them first w/ low opacity: emulate via color alpha — simpler: draw all, selected/treas full, others thin */
+    /* add a vertical marker at maturity */
+    lineChart(svg,{xmin:1,xmax:10.6,ymin:0,ymax:11.2,
+      yticks:[{v:0,label:'0'},{v:2,label:'2'},{v:4,label:'4'},{v:6,label:'6'},{v:8,label:'8'},{v:10,label:'10%'}],
+      xticks:[{v:1,label:'1y'},{v:3,label:'3y'},{v:5,label:'5y'},{v:7,label:'7y'},{v:10,label:'10y'}],
+      ytitle:'yield % p.a.',series:series});
+    var sp=(Y[sel].v[m-1]-Y.Treasuries.v[m-1]);
+    $('t5-rl').textContent=sel+' spread over Treasury · '+m+'yr';
+    $('t5-spread').textContent=Math.round(sp*100)+' bps';
+    $('t5-rs').textContent=sel+' yields '+pct(Y[sel].v[m-1],2)+' vs Treasury '+pct(Y.Treasuries.v[m-1],2);
+    var leg='';['Treasuries',sel].forEach(function(k){leg+='<div class="li"><span class="sw" style="background:'+Y[k].c+'"></span>'+k+'</div>';});
+    leg+='<div class="li" style="margin-left:auto;color:var(--indigo-400)">other ratings shown faded</div>';
+    $('t5-legend').innerHTML=leg;
+  }
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){[].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});b.classList.add('on');sel=b.getAttribute('data-r');render();};});
+  MAT.addEventListener('input',render);render();
+})();
+
+/* ============ TOOL 6 · SOVEREIGN SPREAD DECOMPOSER ============ */
+(function(){
+  var seg=$('t6-cty'),TR=$('t6-treas'),SP=$('t6-spread');if(!seg)return;
+  var C={
+    china:{n:'China',bps:55,note:'China has typically borrowed at modest dollar spreads — a sign of strong market confidence.'},
+    indonesia:{n:'Indonesia',bps:175,note:'Indonesia, an emerging market, pays a moderate spread reflecting middling credit risk.'},
+    brazil:{n:'Brazil',bps:240,note:'Brazil\'s dollar spread has swung widely with commodity cycles and politics.'},
+    russia:{n:'Russia',bps:310,note:'Russia was cut to speculative in early 2015. In the 1998–99 crisis its spread spiked near 3,900 bps.'},
+    pakistan:{n:'Pakistan',bps:690,note:'Pakistan has periodically paid very high spreads — the market pricing real repayment doubt.'}
+  };
+  var sel='brazil';
+  function render(){
+    var t=+TR.value, bps=+SP.value, sp=bps/100, total=t+sp;
+    $('t6-tval').textContent=pct(t,2);
+    $('t6-sval').textContent=Math.round(bps)+' bps';
+    $('t6-base').textContent=pct(t,2);
+    $('t6-sp').textContent=pct(sp,2);
+    $('t6-total').textContent=pct(total,2);
+    var mx=t+40;
+    var bars=[['U.S. base',t,'v'],['+ Spread',sp,''],['= USD cost',total,'']];
+    var h='';bars.forEach(function(b){h+='<div class="barrow"><div class="bl">'+b[0]+'</div><div class="bartrack"><div class="barfill '+b[2]+'" style="width:'+clamp(b[1]/mx*100,1,100)+'%"></div></div><div class="bv">'+pct(b[1],2)+'</div></div>';});
+    $('t6-bar').innerHTML=h;
+    var msg=$('t6-msg');var spec=bps>=400;
+    msg.className=spec?'callout warn':'callout';
+    msg.innerHTML='<span class="ci">'+C[sel].n+'</span>'+C[sel].note;
+  }
+  function pick(k){sel=k;SP.value=C[k].bps;setRangeFill(SP);
+    [].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.toggle('on',x.getAttribute('data-c')===k);});
+    $('t6-note').textContent=(k==='russia')?'You\'re near Russia\'s recent level — drag toward 3,900 bps to see its 1998–99 crisis peak.':'Drag to see how the market\'s verdict changes this government\'s dollar cost.';
+    render();}
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){pick(b.getAttribute('data-c'));};});
+  TR.addEventListener('input',render);SP.addEventListener('input',render);
+  pick('brazil');
+})();
+
+/* ============ TOOL 7 · DEBT STRATEGY SIMULATOR ============ */
+(function(){
+  var seg=$('t7-scn'),dn=$('t7-down');if(!seg)return;
+  var paths={stable:[4,4,4],rising:[4,5,6],falling:[4,3,2],volatile:[4,6,3.5]};
+  var verdicts={
+    stable:'Rates flat → renewing yearly is cheapest, but each renewal re-exposes MedStat to its credit and the volatile short end. The fixed loan costs most — the price of certainty.',
+    rising:'Rates rising → fixed (S1) beats the climbing floating S2. Renewing is cheaper on the base rate, but most exposed to the rise and to re-rating.',
+    falling:'Rates falling → floating strategies win big as LIBOR drops. The fixed loan locked a high rate and misses the rally.',
+    volatile:'Rates whipsawing → the fixed loan delivers exactly what it promised: predictability, while floating costs bounce around it.'
+  };
+  var scn='stable',down=0;var P=1000000;
+  function render(){
+    var L=paths[scn];
+    var s1=0.065*P*3;
+    var s2=0;L.forEach(function(l){s2+=(l+2)/100*P;});
+    var s3=0;L.forEach(function(l,i){var bump=(down&&i>0)?1.5:0;s3+=(l+1+bump)/100*P;});
+    $('t7-s1').textContent=money(s1,0);
+    $('t7-s2').textContent=money(s2,0);
+    $('t7-s3').textContent=money(s3,0);
+    $('t7-s2r').textContent='LIBOR '+L.join('/')+' +2%';
+    $('t7-s3r').textContent=down?'LIBOR +1% (+1.5% yr 2-3)':'LIBOR +1%';
+    var mx=Math.max(s1,s2,s3);
+    var bars=[['S1 Fixed',s1,'w'],['S2 Floating',s2,''],['S3 Renew',s3,'v']];
+    var h='';bars.forEach(function(b){var cls=b[2]==='w'?'barfill':(b[2]==='v'?'barfill v':'barfill');h+='<div class="barrow"><div class="bl">'+b[0]+'</div><div class="bartrack"><div class="'+cls+'" style="width:'+(b[1]/mx*100)+'%"></div></div><div class="bv">'+money(b[1],0)+'</div></div>';});
+    $('t7-bar').innerHTML=h;
+    var lowest=Math.min(s1,s2,s3);var who=lowest===s1?'S1 Fixed':(lowest===s2?'S2 Floating':'S3 Renew');
+    var extra=down?' <b>With a downgrade at renewal, S3\'s edge largely evaporates.</b>':'';
+    $('t7-msg').innerHTML='<span class="ci">Verdict · cheapest is '+who+'</span>'+verdicts[scn]+extra;
+    /* recolor lowest bar bright? keep simple */
+  }
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){[].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});b.classList.add('on');scn=b.getAttribute('data-s');render();};});
+  [].slice.call(dn.querySelectorAll('button')).forEach(function(b){b.onclick=function(){[].slice.call(dn.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});b.classList.add('on');down=+b.getAttribute('data-d');$('t7-dlabel').textContent=down?'Yes':'No';render();};});
+  render();
+})();
+
+/* ============ TOOL 8 · ALL-IN-COST CALCULATOR ============ */
+(function(){
+  var P=$('t8-principal'),S=$('t8-spread'),F=$('t8-fee'),L=$('t8-libor'),seg=$('t8-path');if(!P)return;
+  var path='flat';
+  function lpath(b){if(path==='flat')return[b,b,b];if(path==='rising')return[b,b+1,b+2];return[Math.max(0.1,b),Math.max(0.1,b-1),Math.max(0.1,b-2)];}
+  function calc(){
+    var p=+P.value,sp=+S.value,fee=+F.value/100,b=+L.value;
+    var Ls=lpath(b);
+    var proceeds=p*(1-fee);
+    var cf=[proceeds];var cfnf=[p];
+    Ls.forEach(function(l,i){var rate=(l+sp)/100;var pay=rate*p;if(i===2)pay+=p;cf.push(-pay);cfnf.push(-pay);});
+    var aic=irr(cf)*100, aicnf=irr(cfnf)*100;
+    $('t8-pval').textContent=money(p);
+    $('t8-sval').textContent=pct(sp,3);
+    $('t8-fval').textContent=pct(+F.value,2);
+    $('t8-lval').textContent=pct(b,2);
+    $('t8-aic').textContent=isNaN(aic)?'—':pct(aic,3);
+    $('t8-aicnf').textContent=isNaN(aicnf)?'—':pct(aicnf,3);
+    $('t8-feeamt').textContent=money(p*fee,0);
+    /* table */
+    var rows='<thead><tr><th>Year</th><th>LIBOR</th><th style="text-align:right">Rate paid</th><th style="text-align:right">Cash flow</th></tr></thead><tbody>';
+    rows+='<tr><td>0</td><td>—</td><td class="n">—</td><td class="n" style="color:var(--mint)">+'+money(proceeds,0).replace('$','$')+'</td></tr>';
+    Ls.forEach(function(l,i){var rate=l+sp;var pay=rate/100*p;var flow=pay;if(i===2)flow+=p;
+      rows+='<tr'+(i===2?' class="em"':'')+'><td>'+(i+1)+'</td><td>'+pct(l,2)+'</td><td class="n">'+pct(rate,3)+'</td><td class="n">−'+money(flow,0).replace('$','$')+'</td></tr>';});
+    rows+='</tbody>';
+    $('t8-table').innerHTML=rows;
+  }
+  [P,S,F,L].forEach(function(e){e.addEventListener('input',calc);});
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){[].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});b.classList.add('on');path=b.getAttribute('data-p');calc();};});
+  calc();
+})();
+/* ============ SVG FLOW HELPERS (shared, still inside outer IIFE) ============ */
+function makeSvg(wrap,w,h){var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','xMidYMid meet');wrap.innerHTML='';wrap.appendChild(svg);return svg;}
+function svgArrow(x1,y1,x2,y2,color,w){var ang=Math.atan2(y2-y1,x2-x1);var ah=8;var s='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+(w||2.6)+'"/>';s+='<path d="M'+x2+' '+y2+' L'+(x2-ah*Math.cos(ang-0.42))+' '+(y2-ah*Math.sin(ang-0.42))+' L'+(x2-ah*Math.cos(ang+0.42))+' '+(y2-ah*Math.sin(ang+0.42))+' Z" fill="'+color+'"/>';return s;}
+function svgBox(x,y,w,h,stroke,title,sub){var s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="rgba(13,9,34,.72)" stroke="'+stroke+'" stroke-width="1.6"/>';s+='<text x="'+(x+w/2)+'" y="'+(y+h/2+(sub?-3:5))+'" text-anchor="middle" class="fplabel">'+title+'</text>';if(sub)s+='<text x="'+(x+w/2)+'" y="'+(y+h/2+17)+'" text-anchor="middle" class="fpsub">'+sub+'</text>';return s;}
+function svgFlabel(x,y,color,txt,anchor){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" class="fflabel" fill="'+color+'">'+txt+'</text>';}
+
+/* ============ TOOL 9 · FUTURES HEDGE SIMULATOR ============ */
+(function(){
+  var C=$('t9-contracts'),R=$('t9-rate');if(!C)return;
+  var wrap=$('t9-viz');var LOCK=5.24;
+  function render(){
+    var n=+C.value, a=+R.value, diff=a-LOCK;
+    var notional=n*1e6, frac=0.25;
+    var cost=diff/100*notional*frac;      /* + = extra interest owed */
+    var pnl=diff/100*notional*frac;       /* + = short futures gain */
+    var net=pnl-cost;
+    var bp=Math.round(diff*100);
+    $('t9-cval').textContent=n;
+    $('t9-rval').textContent=pct(a,2);
+    /* readouts */
+    var co=$('t9-cost'),pn=$('t9-pnl'),ne=$('t9-net');
+    if(Math.abs(diff)<0.005){co.textContent='$0';co.className='rv';$('t9-costr').textContent='no change at the locked rate';
+      pn.textContent='$0';pn.className='rv';$('t9-pnlr').textContent='no move, no P&L';}
+    else if(diff>0){co.textContent='+'+money(cost,0);co.className='rv r';$('t9-costr').textContent='you\'d owe more interest';
+      pn.textContent='+'+money(pnl,0);pn.className='rv g';$('t9-pnlr').textContent=bp+' bps × $25 × '+n;}
+    else{co.textContent='−'+money(-cost,0);co.className='rv g';$('t9-costr').textContent='you\'d owe less interest';
+      pn.textContent='−'+money(-pnl,0);pn.className='rv r';$('t9-pnlr').textContent=Math.abs(bp)+' bps loss × '+n;}
+    ne.textContent='≈ $0';ne.className='rv g';
+    /* viz: mirrored bars */
+    var svg=makeSvg(wrap,720,210);var midY=110, baseX=360, maxH=72;
+    var mag=Math.min(Math.abs(cost),notional*frac*0.06/100*100); /* scale */
+    var scale=maxH/((6/100)*notional*frac); /* full-scale at 6% move */
+    var hh=clamp(Math.abs(cost)*scale,0,maxH);
+    var s='<line x1="80" y1="'+midY+'" x2="640" y2="'+midY+'" stroke="rgba(173,163,236,.3)" stroke-width="1"/>';
+    s+='<text x="78" y="'+(midY+4)+'" text-anchor="end" class="fpsub">$0</text>';
+    /* interest cost bar (left), gain up if rates up means cost up=bad: draw cost bar going DOWN in rose when diff>0 */
+    var cx=250;
+    var costUp=diff>0; /* cost increases */
+    var cy=costUp?midY:midY-hh, ch=hh;
+    s+='<rect x="'+(cx-46)+'" y="'+(costUp?midY:midY-hh)+'" width="92" height="'+hh+'" rx="4" fill="'+(costUp?'rgba(255,107,138,.85)':'rgba(52,226,176,.85)')+'"/>';
+    s+=svgFlabel(cx,costUp?midY+hh+18:midY-hh-8,costUp?'#FF6B8A':'#34E2B0','Interest cost');
+    s+='<text x="'+cx+'" y="'+(costUp?midY+hh+34:midY-hh-24)+'" text-anchor="middle" class="fpsub">'+(diff>0?'+':diff<0?'−':'')+money(Math.abs(cost),0)+'</text>';
+    /* futures P&L bar (right) opposite */
+    var fx=470;var pnlUp=diff>0; /* gain when rates up */
+    s+='<rect x="'+(fx-46)+'" y="'+(pnlUp?midY-hh:midY)+'" width="92" height="'+hh+'" rx="4" fill="'+(pnlUp?'rgba(33,212,239,.85)':'rgba(255,107,138,.85)')+'"/>';
+    s+=svgFlabel(fx,pnlUp?midY-hh-8:midY+hh+18,pnlUp?'#21D4EF':'#FF6B8A','Futures P&L');
+    s+='<text x="'+fx+'" y="'+(pnlUp?midY-hh-24:midY+hh+34)+'" text-anchor="middle" class="fpsub">'+(diff>0?'+':diff<0?'−':'')+money(Math.abs(pnl),0)+'</text>';
+    s+=svgFlabel(360,20,'#fff','They mirror → net ≈ $0  ·  rate locked at 5.24%');
+    svg.innerHTML=s;
+  }
+  C.addEventListener('input',render);R.addEventListener('input',render);render();
+})();
+
+/* ============ TOOL 10 · FRA SETTLEMENT CALCULATOR ============ */
+(function(){
+  var N=$('t10-notional'),A=$('t10-agreed'),R=$('t10-rate'),T=$('t10-term');if(!N)return;
+  var wrap=$('t10-viz');
+  function render(){
+    var n=+N.value,ag=+A.value,ac=+R.value,tm=+T.value;
+    var amt=n*(ac-ag)/100*(tm/12);
+    $('t10-nval').textContent=money(n);
+    $('t10-aval').textContent=pct(ag,2);
+    $('t10-rval').textContent=pct(ac,2);
+    $('t10-tval').textContent=tm+' month'+(tm===1?'':'s');
+    var dir=$('t10-dir'),el=$('t10-amt');
+    if(Math.abs(ac-ag)<0.005){dir.textContent='At the agreed rate — no payment';el.textContent='$0';el.className='rv w';}
+    else if(amt>0){dir.textContent='Rates rose → the SELLER pays you';el.textContent='+'+money(amt,0);el.className='rv g';}
+    else{dir.textContent='Rates fell → YOU pay the seller';el.textContent='−'+money(-amt,0);el.className='rv r';}
+    /* viz */
+    var svg=makeSvg(wrap,720,150);var y=58,bw=200,bh=64;
+    var s=svgBox(40,y,bw,bh,'#21D4EF','You','the borrower');
+    s+=svgBox(480,y,bw,bh,'#9B6CF2','FRA seller','counterparty');
+    var midY=y+bh/2;
+    if(Math.abs(ac-ag)<0.005){s+='<line x1="248" y1="'+midY+'" x2="472" y2="'+midY+'" stroke="rgba(173,163,236,.35)" stroke-width="2" stroke-dasharray="5 5"/>';s+=svgFlabel(360,midY-12,'#ADA3EC','no settlement');}
+    else if(amt>0){s+=svgArrow(472,midY,252,midY,'#21D4EF',3);s+=svgFlabel(360,midY-12,'#21D4EF',money(amt,0)+' →');s+=svgFlabel(360,midY+22,'#ADA3EC','offsets your higher borrowing cost');}
+    else{s+=svgArrow(248,midY,468,midY,'#FF6B8A',3);s+=svgFlabel(360,midY-12,'#FF6B8A','← '+money(-amt,0));s+=svgFlabel(360,midY+22,'#ADA3EC','the price of locking your rate');}
+    svg.innerHTML=s;
+  }
+  [N,A,R,T].forEach(function(e){e.addEventListener('input',render);});render();
+})();
+
+/* ============ TOOL 11 · PLAIN-VANILLA SWAP BUILDER ============ */
+(function(){
+  var L=$('t11-libor'),Fx=$('t11-fixed'),Sp=$('t11-spread');if(!L)return;
+  var wrap=$('t11-viz');var NOT=40e6;
+  function render(){
+    var lib=+L.value,fix=+Fx.value,spr=+Sp.value;var net=spr+fix;
+    $('t11-lval').textContent=pct(lib,2);
+    $('t11-fval').textContent=pct(fix,3);
+    $('t11-sval').textContent=pct(spr,3);
+    $('t11-net').textContent=pct(net,3);
+    $('t11-loan').textContent='−'+pct(lib+spr,2);
+    $('t11-recv').textContent='+'+pct(lib,2);
+    $('t11-pay').textContent='−'+pct(fix,2);
+    $('t11-cancel').textContent='0.00%';
+    /* viz: three boxes */
+    var svg=makeSvg(wrap,720,300);var bw=170,bh=70;
+    var lx=20,cx=275,rx=530,by=120;
+    var s=svgBox(lx,by,bw,bh,'#7E70DB','Lender','holds the loan');
+    s+=svgBox(cx,by,bw,bh,'#21D4EF','MedStat','the borrower');
+    s+=svgBox(rx,by,bw,bh,'#9B6CF2','Swap dealer','the bank');
+    var midY=by+bh/2;
+    /* loan: MedStat -> Lender (LIBOR+spread) */
+    s+=svgArrow(cx,midY,lx+bw+2,midY,'#FF6B8A',2.6);
+    s+=svgFlabel((cx+lx+bw)/2,midY-12,'#FF6B8A','pay LIBOR + '+pct(spr,2));
+    s+='<text x="'+((cx+lx+bw)/2)+'" y="'+(midY+20)+'" text-anchor="middle" class="fpsub">= '+pct(lib+spr,2)+'</text>';
+    /* swap pay fixed: MedStat -> dealer (top arc) */
+    s+=svgArrow(cx+bw,by+18,rx-2,by+18,'#FF6B8A',2.6);
+    s+=svgFlabel((cx+bw+rx)/2,by+8,'#FF6B8A','pay fixed '+pct(fix,2));
+    /* swap receive LIBOR: dealer -> MedStat (bottom arc) */
+    s+=svgArrow(rx,by+bh-18,cx+bw+2,by+bh-18,'#34E2B0',2.6);
+    s+=svgFlabel((cx+bw+rx)/2,by+bh+22,'#34E2B0','receive LIBOR = '+pct(lib,2));
+    /* net label under MedStat */
+    s+='<rect x="'+(cx-15)+'" y="'+(by+bh+34)+'" width="200" height="40" rx="9" fill="rgba(33,212,239,.12)" stroke="rgba(33,212,239,.5)"/>';
+    s+=svgFlabel(cx+85,by+bh+59,'#56E6FF','NET: pay '+pct(net,2)+' FIXED');
+    /* cancel note */
+    s+=svgFlabel(360,40,'#fff','The two LIBOR legs cancel — only the fixed rate remains');
+    svg.innerHTML=s;
+  }
+  [L,Fx,Sp].forEach(function(e){e.addEventListener('input',render);});render();
+})();
+
+/* ============ TOOL 12 · CROSS-CURRENCY SWAP VISUALIZER ============ */
+(function(){
+  var N=$('t12-notional'),SP=$('t12-spot'),U=$('t12-usd'),G=$('t12-gbp');if(!N)return;
+  var wrap=$('t12-viz');
+  function render(){
+    var n=+N.value,spot=+SP.value,ur=+U.value,gr=+G.value;
+    var gn=n/spot;
+    $('t12-nval').textContent=money(n);
+    $('t12-spval').textContent='$'+spot.toFixed(4);
+    $('t12-uval').textContent=pct(ur,2);
+    $('t12-gval').textContent=pct(gr,2);
+    $('t12-gnotional').textContent=gbp(gn,0);
+    /* viz two boxes */
+    var svg=makeSvg(wrap,720,130);var bw=200,bh=58,y=36;
+    var s=svgBox(40,y,bw,bh,'#21D4EF','MedStat','pays £ · receives $');
+    s+=svgBox(480,y,bw,bh,'#9B6CF2','Swap dealer','');
+    var midY=y+bh/2;
+    s+=svgArrow(478,midY-12,252,midY-12,'#21D4EF',2.6);s+=svgFlabel(365,midY-18,'#21D4EF','receive '+pct(ur,2)+' USD');
+    s+=svgArrow(248,midY+12,476,midY+12,'#9B6CF2',2.6);s+=svgFlabel(365,midY+30,'#9B6CF2','pay '+pct(gr,2)+' GBP');
+    svg.innerHTML=s;
+    /* table */
+    var u12=ur/100*n, u3=u12+n;var g12=gr/100*gn, g3=g12+gn;
+    var t='<thead><tr><th></th><th style="text-align:right">Year 1</th><th style="text-align:right">Year 2</th><th style="text-align:right">Year 3 (+ principal)</th></tr></thead><tbody>';
+    t+='<tr><td style="color:var(--cyan)">Receive USD</td><td class="n">'+money(u12,0)+'</td><td class="n">'+money(u12,0)+'</td><td class="n" style="color:var(--cyan)">'+money(u3,0)+'</td></tr>';
+    t+='<tr><td style="color:var(--violet-soft)">Pay GBP</td><td class="n">'+gbp(g12,0)+'</td><td class="n">'+gbp(g12,0)+'</td><td class="n" style="color:var(--violet-soft)">'+gbp(g3,0)+'</td></tr>';
+    t+='</tbody>';
+    $('t12-table').innerHTML=t;
+  }
+  [N,SP,U,G].forEach(function(e){e.addEventListener('input',render);});render();
+})();
+
+/* ============ TOOL 13 · SWAP UNWIND CALCULATOR ============ */
+(function(){
+  var G=$('t13-grate'),U=$('t13-urate'),SP=$('t13-spot');if(!G)return;
+  var gFlows=[73717.95,6483974.36], uFlows=[126000,10126000];
+  function render(){
+    var gr=+G.value/100,ur=+U.value/100,spot=+SP.value;
+    var pvg=gFlows[0]/(1+gr)+gFlows[1]/Math.pow(1+gr,2);
+    var pvu=uFlows[0]/(1+ur)+uFlows[1]/Math.pow(1+ur,2);
+    var settle=pvu-pvg*spot;
+    $('t13-gval').textContent=pct(+G.value,2);
+    $('t13-uval').textContent=pct(+U.value,2);
+    $('t13-spval').textContent='$'+spot.toFixed(4);
+    $('t13-pvusd').textContent=money(pvu,0);
+    $('t13-pvgbp').textContent=gbp(pvg,0);
+    var lab=$('t13-label'),el=$('t13-settle'),msg=$('t13-msg');
+    if(settle<0){lab.textContent='Cash to unwind — MedStat pays';el.textContent='−'+money(-settle,0);el.className='rv r';
+      msg.className='callout warn';msg.innerHTML='<span class="ci">A costly unwind</span>MedStat promised to pay the now-stronger pound, so closing out costs <b>'+money(-settle,0)+'</b>. A weaker pound — or higher pound rates — would shrink or flip this.';}
+    else{lab.textContent='Cash to unwind — MedStat receives';el.textContent='+'+money(settle,0);el.className='rv g';
+      msg.className='callout';msg.innerHTML='<span class="ci">A favorable unwind</span>Here MedStat closes out with a <b>gain of '+money(settle,0)+'</b> — the pound is cheap enough (or pound rates high enough) to make the position valuable.';}
+  }
+  [G,U,SP].forEach(function(e){e.addEventListener('input',render);});render();
+})();
+/* ============ TOOL 14 · SOFR vs LIBOR ============ */
+(function(){
+  var svg=$('t14-chart');if(!svg)return;
+  var seg=$('t14-view');var view='on';
+  var xs=[2018.3,2018.5,2018.7,2018.9,2019.1,2019.3,2019.5,2019.72,2019.9,2020.1,2020.22,2020.32,2020.5,2020.8,2021.1,2021.4];
+  var onLibor=[1.70,1.90,2.10,2.30,2.40,2.42,2.38,2.18,1.95,1.62,1.55,0.55,0.10,0.08,0.08,0.06];
+  var onSofr =[1.75,1.86,2.12,2.30,2.40,2.45,2.40,5.25,1.98,1.58,1.50,0.40,0.08,0.05,0.05,0.06];
+  var tLibor =[2.32,2.42,2.62,2.78,2.70,2.50,2.30,2.12,1.92,1.50,1.20,0.75,0.32,0.22,0.18,0.16];
+  var tSofrA =[1.82,1.96,2.12,2.26,2.36,2.42,2.42,2.36,2.20,1.92,1.68,1.05,0.42,0.14,0.08,0.06];
+  function P(a){return xs.map(function(x,i){return [x,a[i]];});}
+  function render(){
+    var series,ymax,leg,msg;
+    if(view==='on'){
+      series=[{pts:P(onSofr),color:'#FF6B8A',label:'SOFR',width:2.2},{pts:P(onLibor),color:'#21D4EF',label:'LIBOR',width:2.4}];
+      ymax=6;leg='<div class="li"><span class="sw" style="background:#21D4EF"></span>USD LIBOR (overnight)</div><div class="li"><span class="sw" style="background:#FF6B8A"></span>SOFR (overnight)</div>';
+      msg='<span class="ci">What to notice</span>SOFR and overnight USD LIBOR track <b>extremely closely</b> — except the September 2019 spike, when SOFR jumped from 2.43% to 5.25% in a single day.';
+    }else{
+      series=[{pts:P(tLibor),color:'#FF6B8A',label:'3-mo LIBOR',width:2.2},{pts:P(tSofrA),color:'#21D4EF',label:'90-day SOFR',width:2.4}];
+      ymax=3.2;leg='<div class="li"><span class="sw" style="background:#FF6B8A"></span>USD LIBOR (3-month)</div><div class="li"><span class="sw" style="background:#21D4EF"></span>SOFR (90-day average)</div>';
+      msg='<span class="ci">The averaging effect</span>Against a <b>90-day SOFR average</b> — the recommended replacement for 3-month LIBOR — SOFR is actually <b>smoother</b> than LIBOR. That\'s just moving-average mathematics.';
+    }
+    lineChart(svg,{xmin:2018.2,xmax:2021.7,ymin:0,ymax:ymax,
+      yticks:(view==='on'?[{v:0,label:'0'},{v:2,label:'2'},{v:4,label:'4'},{v:6,label:'6%'}]:[{v:0,label:'0'},{v:1,label:'1'},{v:2,label:'2'},{v:3,label:'3%'}]),
+      xticks:[{v:2018.5,label:'2018'},{v:2019.5,label:'2019'},{v:2020.5,label:'2020'},{v:2021.4,label:'2021'}],
+      ytitle:'% per annum',series:series});
+    $('t14-legend').innerHTML=leg;$('t14-msg').innerHTML=msg;
+  }
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){[].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});b.classList.add('on');view=b.getAttribute('data-v');render();};});
+  render();
+})();
+
+/* ============ TOOL 15 · LIBOR ASSET FOOTPRINT ============ */
+(function(){
+  var seg=$('t15-when');if(!seg)return;
+  var when='now';
+  var cats=[
+    {n:'Interest rate swaps',now:81.0,after:46.0},
+    {n:'Forward rate agreements',now:47.0,after:0.0},
+    {n:'IR options · exchange',now:32.0,after:0.0},
+    {n:'Cross-currency swaps',now:23.0,after:8.0},
+    {n:'IR options · OTC',now:20.0,after:12.0},
+    {n:'Interest rate futures',now:11.0,after:2.0},
+    {n:'Loans · bonds · ABS',now:8.9,after:5.1}
+  ];
+  var mx=81.0;
+  function render(){
+    var h='';
+    cats.forEach(function(c){
+      var nowW=c.now/mx*100, aftW=c.after/mx*100;
+      var bar,val;
+      if(when==='now'){bar='<div class="barfill" style="width:'+nowW+'%"></div>';val='$'+c.now.toFixed(1)+'T';}
+      else if(when==='after'){bar='<div class="barfill v" style="width:'+aftW+'%"></div>';val='$'+c.after.toFixed(1)+'T';}
+      else{bar='<div class="barfill" style="width:'+nowW+'%"></div><div style="position:absolute;top:0;bottom:0;left:'+aftW+'%;width:2px;background:#9B6CF2;box-shadow:0 0 6px #9B6CF2"></div>';val='<span style="color:var(--cyan)">'+c.now.toFixed(0)+'</span> → <span style="color:var(--violet-soft)">'+c.after.toFixed(0)+'</span>';}
+      h+='<div style="display:grid;grid-template-columns:152px 1fr 96px;align-items:center;gap:12px"><div class="bl" style="font-size:11.5px">'+c.n+'</div><div class="bartrack" style="height:20px;position:relative">'+bar+'</div><div class="bv" style="font-size:12.5px">'+val+'</div></div>';
+    });
+    $('t15-bars').innerHTML=h;
+    var leg;
+    if(when==='both')leg='<div class="li"><span class="sw" style="background:var(--cyan)"></span>March 2021 (bar)</div><div class="li"><span class="sw" style="background:var(--violet)"></span>after June 2023 (line)</div><div class="li" style="margin-left:auto;color:var(--indigo-400)">trillions USD · the gap is run-off</div>';
+    else leg='<div class="li" style="color:var(--indigo-400)">'+(when==='now'?'$222.9T total · March 2021':'$73.1T total · after June 2023')+' · trillions USD</div>';
+    $('t15-legend').innerHTML=leg;
+  }
+  [].slice.call(seg.querySelectorAll('button')).forEach(function(b){b.onclick=function(){[].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});b.classList.add('on');when=b.getAttribute('data-w');render();};});
+  render();
+})();
+
+/* ============ BOOT ============ */
+go(0);
+
+})();
+</script>
+</body>
+</html>
